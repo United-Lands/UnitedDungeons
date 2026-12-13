@@ -2,7 +2,6 @@ package org.unitedlands.dungeons.commands.dungeons;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Map;
 
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
@@ -44,13 +43,13 @@ public class CmdDungeonsStart implements UnitedCommandExecutor {
 
         if (dungeon.isOnCooldown()) {
             United.messenger().send(sender, "dungeon-status-lock-cooldown",
-                    Map.of("cooldown-time", United.formatter().formatDuration(dungeon.getRemainingCooldown())));
+                    United.formatter().formatDuration(dungeon.getRemainingCooldown()));
             return;
         }
 
         if (dungeon.isLocked()) {
             United.messenger().send(sender, "dungeon-status-locked",
-                    Map.of("lock-time", United.formatter().formatDuration(dungeon.getRemainingLockTime())));
+                    United.formatter().formatDuration(dungeon.getRemainingLockTime()));
             return;
         }
 

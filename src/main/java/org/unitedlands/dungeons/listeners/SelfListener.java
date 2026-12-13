@@ -1,7 +1,6 @@
 package org.unitedlands.dungeons.listeners;
 
 import java.time.Duration;
-import java.util.Map;
 
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
@@ -76,29 +75,29 @@ public class SelfListener implements Listener {
         var dungeon = event.getDungeon();
 
         if (dungeon.isPublic()) {
-
-            United.messenger().send(Bukkit.getServer(),
-                    "dungeon-event-completed",
-                    Map.of("dungeon-name", dungeon.getCleanName(),
-                            "cooldown-time", United.formatter().formatDuration(dungeon.getRemainingCooldown())),
-                    null);
+            broadcastFramed("dungeon-event-completed",
+                    dungeon.getCleanName(),
+                    United.formatter().formatDuration(dungeon.getRemainingCooldown()));
         }
 
         United.messenger().send(dungeon.getPlayersInPullout(),
                 "dungeon-complete-countdown",
-                Map.of("countdown", United.formatter().formatDuration(dungeon.getPulloutTime() * 1000)));
+                United.formatter().formatDuration(dungeon.getPulloutTime() * 1000));
     }
 
     @EventHandler
     public void onDungeonOpen(DungeonOpenEvent event) {
         var dungeon = event.getDungeon();
         if (dungeon.isPublic()) {
-            United.messenger().send(Bukkit.getServer(),
-                    "dungeon-event-open",
-                    Map.of("dungeon-name", dungeon.getCleanName(),
-                            "dungeon-description", dungeon.getDescription()),
-                    null);
+            broadcastFramed("dungeon-event-open",
+                    dungeon.getCleanName(),
+                    dungeon.getDescription());
         }
+    }
+
+    private void broadcastFramed(String path, Object... values) {
+        United.messenger().sendFramed(Bukkit.getOnlinePlayers(), path, values);
+        United.messenger().sendFramed(Bukkit.getConsoleSender(), path, values);
     }
 
     @EventHandler
@@ -110,7 +109,7 @@ public class SelfListener implements Listener {
 
         United.messenger().send(dungeon.getPlayersInDungeon(),
                 "new-highscore",
-                Map.of("time", United.formatter().formatDuration(highscore.getTime()), "placement", placement.toString()));
+                United.formatter().formatDuration(highscore.getTime()), placement);
 
     }
 

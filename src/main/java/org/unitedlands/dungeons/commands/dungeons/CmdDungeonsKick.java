@@ -74,7 +74,7 @@ public class CmdDungeonsKick implements UnitedCommandExecutor {
         }
 
         dungeon.removeLockedPlayer(playerToKick);
-        United.messenger().send(player, "player-kicked");
+        United.messenger().send(player, "player-kicked", playerToKick.getName());
         United.messenger().send(playerToKick, "player-party-kicked");
 
     }

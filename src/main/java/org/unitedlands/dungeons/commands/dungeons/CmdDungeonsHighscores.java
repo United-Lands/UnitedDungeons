@@ -42,13 +42,19 @@ public class CmdDungeonsHighscores implements UnitedCommandExecutor {
 
 
         ArrayList<String> highscoreArray = new ArrayList<>();
+        highscoreArray.add(dungeon.getCleanName());
         var highscores = dungeon.getHighscores();
-        for (int i = 0; i < highscores.size(); i++) {
-            highscoreArray.add(United.formatter().formatDuration(highscores.get(i).getTime()));
-            highscoreArray.add(highscores.get(i).getPlayers());
+        for (int i = 0; i < 5; i++) {
+            if (i < highscores.size()) {
+                highscoreArray.add(United.formatter().formatDuration(highscores.get(i).getTime()));
+                highscoreArray.add(highscores.get(i).getPlayers());
+            } else {
+                highscoreArray.add("-");
+                highscoreArray.add("-");
+            }
         }
 
-        United.messenger().send(sender, "dungeon-highscores", highscoreArray.toArray());
+        United.messenger().sendFramed(sender, "dungeon-highscores", highscoreArray.toArray());
 
     }
 

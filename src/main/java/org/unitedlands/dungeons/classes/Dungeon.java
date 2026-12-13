@@ -5,7 +5,6 @@ import java.util.Collection;
 import java.util.Collections;
 import java.util.Comparator;
 import java.util.HashSet;
-import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 import java.util.stream.Collectors;
@@ -185,7 +184,7 @@ public class Dungeon {
                 if (!lockedPlayersInDungeon.contains(player)) {
                     player.teleport(this.warpLocation, TeleportCause.SPECTATE);
                     United.messenger().send(player, "dungeon-status-locked",
-                            Map.of("lock-time", United.formatter().formatDuration(this.getRemainingLockTime())));
+                            United.formatter().formatDuration(this.getRemainingLockTime()));
                 }
             }
         }
@@ -196,7 +195,7 @@ public class Dungeon {
                 if (playersInPullout == null || !playersInPullout.contains(player)) {
                     player.teleport(this.warpLocation, TeleportCause.SPECTATE);
                     United.messenger().send(player, "dungeon-status-cooldown",
-                            Map.of("cooldown-time", United.formatter().formatDuration(this.getRemainingCooldown())));
+                            United.formatter().formatDuration(this.getRemainingCooldown()));
                 }
             }
         }
@@ -370,8 +369,7 @@ public class Dungeon {
                 validPlayersForLocking.add(player);
             } else {
                 United.messenger().send(player, "error-player-still-on-lock-cooldown",
-                        Map.of("cooldown",
-                                United.formatter().formatDuration(getPlayerRemainingLockCooldown(player.getUniqueId()))));
+                        United.formatter().formatDuration(getPlayerRemainingLockCooldown(player.getUniqueId())));
             }
         }
 
@@ -388,7 +386,7 @@ public class Dungeon {
 
         }
         United.messenger().send(lockedPlayersInDungeon, "dungeon-status-lock",
-                Map.of("lock-time", United.formatter().formatDuration(this.getRemainingLockTime())));
+                United.formatter().formatDuration(this.getRemainingLockTime()));
 
         DungeonManager.instance().saveDungeon(this);
     }
@@ -430,7 +428,7 @@ public class Dungeon {
             lockedPlayersInDungeon.add(player);
 
         United.messenger().send(player, "invitation-received",
-                Map.of("dungeon-name", this.getCleanName()));
+                this.getCleanName());
 
     }
 
@@ -464,7 +462,7 @@ public class Dungeon {
         if (System.currentTimeMillis() - lockStartTime >= this.lockTime * 1000) {
 
             United.messenger().send(lockedPlayersInDungeon, "dungeon-status-lock-expired",
-                    Map.of("dungeon-name", this.getCleanName()));
+                    this.getCleanName());
 
             lockedPlayersInDungeon = new ArrayList<>();
             lockStartTime = 0;

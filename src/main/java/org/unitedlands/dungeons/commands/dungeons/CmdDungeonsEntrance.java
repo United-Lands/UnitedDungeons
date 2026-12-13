@@ -61,7 +61,7 @@ public class CmdDungeonsEntrance implements UnitedCommandExecutor {
                 counter++;
 
                 if (counter <= maxExecutions) {
-                    United.messenger().send(sender, (maxExecutions - counter + 1) + "...");
+                    United.messenger().send(sender, "teleport-countdown", maxExecutions - counter + 1);
                 }
 
                 if (!player.getLocation().getBlock().getLocation().equals(startBlock)) {

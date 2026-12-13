@@ -68,7 +68,7 @@ public class CmdDungeonsInvite implements UnitedCommandExecutor {
 
         dungeon.invitePlayer(playerToInvite);
         United.messenger().send(sender, "player-invited");
-        United.messenger().send(playerToInvite, "player-party-start");
+        United.messenger().send(playerToInvite, "player-party-start", dungeon.getCleanName());
 
     }
 

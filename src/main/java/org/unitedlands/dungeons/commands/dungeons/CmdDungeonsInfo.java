@@ -10,7 +10,6 @@ import org.unitedlands.annotations.UnitedSubCommand;
 import org.unitedlands.dungeons.commands.CmdDungeons;
 import org.unitedlands.dungeons.managers.DungeonManager;
 import org.unitedlands.registrars.command.UnitedCommandExecutor;
-import org.unitedlands.utils.Formatter;
 import org.unitedlands.utils.United;
 
 @UnitedSubCommand (
@@ -49,7 +48,7 @@ public class CmdDungeonsInfo implements UnitedCommandExecutor {
         if (dungeon.isOnCooldown()) {
             status = "<yellow>On Cooldown</yellow> <gray>(" + United.formatter().formatDuration(dungeon.getRemainingCooldown()) + " remaining)</gray>";
         } else if (dungeon.isLocked()) {
-            status = "<dark_red>Locked by dungeon party</dark_red> <gray>(" + Formatter.formatDuration(dungeon.getRemainingLockTime()) + " remaining)</gray>";
+            status = "<dark_red>Locked by dungeon party</dark_red> <gray>(" + United.formatter().formatDuration(dungeon.getRemainingLockTime()) + " remaining)</gray>";
         } else if (!dungeon.isActive()) {
             status = "<red>Closed</red>";
         } else {
@@ -64,11 +63,8 @@ public class CmdDungeonsInfo implements UnitedCommandExecutor {
 
         // TODO: replace with Info screen?
 
-        // United.messenger().send(sender, "dungeon-info", Map.of("dungeon-name", dungeon.getCleanName(),
-        //                                                                                "dungeon-description", dungeon.getDescription(),
-        //                                                                                "status", status,
-        //                                                                                "players", players));
-       
+        United.messenger().sendFramed(sender, "dungeon-info",
+                dungeon.getCleanName(), dungeon.getDescription(), status, players);
     }
 
 }

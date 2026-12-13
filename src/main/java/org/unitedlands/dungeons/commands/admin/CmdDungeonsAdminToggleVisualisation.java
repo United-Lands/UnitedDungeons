@@ -41,7 +41,7 @@ public class CmdDungeonsAdminToggleVisualisation implements UnitedCommandExecuto
                 break;
             case "off":
                 EffectsManager.instance().removeViewer((Player) sender);
-                United.messenger().send(sender, "visualvisualisation-off");
+                United.messenger().send(sender, "visualisation-off");
                 break;
             default:
                 return;
