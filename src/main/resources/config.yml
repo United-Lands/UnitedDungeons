@@ -11,8 +11,6 @@ general:
   boss-music: sound.battle_music
   # the length of the sound in ticks (for looping)
   boss-music-loop-length: 480
-  # allow the command to warp to dungeons. Required a restart to take effect.
-  allow-warp: false
 
 visualisation:
   dungeon-center:
@@ -35,48 +33,44 @@ visualisation:
 
 ###################################################
 # +---------------------------------------------+ #
-# |                   Towny                     | #
+# |                 UnitedLands                 | #
 # +---------------------------------------------+ #
 ###################################################
 
-# Optional settings if Towny is present on the server
-# This will only apply to towns that have their dungeon metadata set 
-# to a specific dungeon (using "/ta town <townname> setdungeon <dungeonname>")
-# Valid placeholders are:
-# {dungeon-name} {dungeon-description} {dungeon-status}
+# Optional settings if UnitedLands is present on the server.
+# These only apply to settlements that have been linked to a dungeon
+# with "/uda dungeon register <settlement_name> <dungeon_name>".
 
+# Replaces the settlement info screen with dungeon information.
+# The screen texts are configured in the message file (info-screens.settlement).
 town-screen:
   enabled: true
 
-###################################################
-# +---------------------------------------------+ #
-# |                  MapTowny                   | #
-# +---------------------------------------------+ #
-###################################################
-
-# Optional settings if MapTowny is present on the server
-# This will only apply to towns that have their dungeon metadata set 
-# to a specific dungeon (using "/ta town <townname> setdungeon <dungeonname>")
-# Valid placeholders are:
+# Replaces the settlement marker on the UnitedLands map (Pl3xMap or BlueMap).
+# Colors are hex values: #RRGGBB or #RRGGBBAA (with alpha).
+# Valid placeholders in info-box are:
 # {dungeon-id} {dungeon-name} {dungeon-description} {dungeon-status}
-
-maptowny:
-  show-custom-town-info: true
-  dungeon-map-color: "#ff6940"
-  dungeon-map-fill: "#ff6940"
-  custom-town-info: |
-    <center>
-    <p style="font-size: 140%; font-weight: bold; line-height: 1em; margin-bottom: 5px">
-      {dungeon-name}
-    </p>
-    <p style="font-size: 90%; font-weight: bold; line-height: 1em">
-      DUNGEON
-    </p>
-    <hr />
-    <object data="/images/dungeons/{dungeon-id}.jpg" type="image/png" style="width: 260px; height: 180px; margin-top: 5px">
-      <img src="/images/og.png" alt="{dungeon-name}" style="width: 100%; height: auto">
-    </object>
-    <p>{dungeon-description}</p>
-    <p><strong>Status:</strong> {dungeon-status}</p>
-    </center>
-
+# Valid placeholders in the status texts are:
+# {end} (the end time of the lock or cooldown, formatted with time-format)
+# Markers are redrawn whenever the dungeon state, name or description changes.
+map:
+  enabled: true
+  # Java DateTimeFormatter pattern for {end}, in the server's time zone
+  time-format: "dd MMM HH:mm z"
+  fill-color: "#ff694033"
+  stroke-color: "#ff6940"
+  status:
+    open: "<span style='color: green'>Open</span>"
+    closed: "<span style='color: red'>Closed</span>"
+    locked: "<span style='color: GoldenRod'>Locked</span> (until {end})"
+    on-cooldown: "<span style='color: GoldenRod'>On Cooldown</span> (until {end})"
+  info-box: |
+    <div class="ul-infowindow">
+      <span class="overline">Dungeon</span>
+      <h1>{dungeon-name}</h1>
+      <object data="/images/dungeons/{dungeon-id}.jpg" type="image/png" style="width: 260px; height: 180px; margin-top: 5px">
+        <img src="/images/og.png" alt="{dungeon-name}" style="width: 100%; height: auto">
+      </object>
+      <p>{dungeon-description}</p>
+      <p><strong>Status:</strong> {dungeon-status}</p>
+    </div>

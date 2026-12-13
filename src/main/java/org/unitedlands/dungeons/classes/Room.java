@@ -22,7 +22,6 @@ import org.bukkit.block.Block;
 import org.bukkit.block.BlockFace;
 import org.bukkit.block.BlockState;
 import org.bukkit.block.Chest;
-import org.bukkit.block.ShulkerBox;
 import org.bukkit.block.data.Directional;
 import org.bukkit.block.data.type.Fence;
 import org.bukkit.block.data.type.Wall;
@@ -737,54 +736,6 @@ public class Room {
             }
             splitAmounts[splits - 1] = remaining;
 
-            List<Integer> emptySlots = new ArrayList<>();
-            for (int i = 0; i < inv.getSize(); i++) {
-                if (inv.getItem(i) == null)
-                    emptySlots.add(i);
-            }
-            Random rand = new Random();
-
-            for (int splitAmount : splitAmounts) {
-                if (emptySlots.isEmpty())
-                    break;
-                int slotIndex = emptySlots.remove(rand.nextInt(emptySlots.size()));
-                var subStack = itemStack.clone();
-                subStack.setAmount(splitAmount);
-                inv.setItem(slotIndex, subStack);
-            }
-        } else {
-            United.logger().error("Could not generate ItemStack " + lootSet.getItem() + ":" + lootSet.getMinAmount() + "-"
-                    + lootSet.getMaxAmount()
-                    + " for chest in room " + this.uuid);
-        }
-    }
-
-    @SuppressWarnings("unused")
-    private void addLootToShulker(ShulkerBox shulker, LootSet lootSet) {
-        var itemStack = UnitedLib.getInstance().getItemFactory().getItemStack(lootSet.getItem(), lootSet.getMinAmount(),
-                lootSet.getMaxAmount());
-        if (itemStack != null) {
-
-            int splits = 1;
-            int amount = itemStack.getAmount();
-            if (itemStack.getMaxStackSize() == 1) {
-                splits = itemStack.getAmount();
-            } else {
-                int maxSplits = Math.min(itemStack.getAmount(), 3);
-                splits = 1 + new Random().nextInt(maxSplits);
-            }
-
-            int[] splitAmounts = new int[splits];
-            int remaining = amount;
-            for (int i = 0; i < splits - 1; i++) {
-                int max = remaining - (splits - i - 1);
-                int split = 1 + (max > 1 ? new Random().nextInt(max - 1) : 0);
-                splitAmounts[i] = split;
-                remaining -= split;
-            }
-            splitAmounts[splits - 1] = remaining;
-
-            var inv = shulker.getInventory();
             List<Integer> emptySlots = new ArrayList<>();
             for (int i = 0; i < inv.getSize(); i++) {
                 if (inv.getItem(i) == null)

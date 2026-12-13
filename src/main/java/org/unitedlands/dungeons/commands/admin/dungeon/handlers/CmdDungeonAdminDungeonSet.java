@@ -10,6 +10,7 @@ import org.unitedlands.annotations.UnitedSubCommand;
 import org.unitedlands.dungeons.classes.Dungeon;
 import org.unitedlands.dungeons.classes.Room;
 import org.unitedlands.dungeons.commands.admin.dungeon.CmdDungeonAdminDungeon;
+import org.unitedlands.dungeons.events.DungeonUpdatedEvent;
 import org.unitedlands.dungeons.managers.DungeonManager;
 import org.unitedlands.dungeons.utils.FieldHelper;
 import org.unitedlands.registrars.command.UnitedCommandExecutor;
@@ -79,6 +80,9 @@ public class CmdDungeonAdminDungeonSet implements UnitedCommandExecutor {
             return;
 
         saveDungeon(player, dungeon);
+
+        if (args[0].equals("name") || args[0].equals("description"))
+            (new DungeonUpdatedEvent(dungeon)).callEvent();
     }
 
     private void handleSetWarp(Player player, Dungeon dungeon) {

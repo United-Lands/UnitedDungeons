@@ -17,6 +17,7 @@ import org.bukkit.scheduler.BukkitRunnable;
 import org.bukkit.scheduler.BukkitTask;
 import org.unitedlands.dungeons.UnitedDungeons;
 import org.unitedlands.dungeons.classes.Dungeon;
+import org.unitedlands.dungeons.events.DungeonRemovedEvent;
 import org.unitedlands.dungeons.classes.Room;
 import org.unitedlands.dungeons.classes.Spawner;
 import org.unitedlands.dungeons.classes.configs.UnitedDungeonsConfig;
@@ -126,7 +127,8 @@ public class DungeonManager {
                 .collect(Collectors.toList());
         for (var editSession : editSessionsToRemove)
             editSessions.remove(editSession.getKey());
-        dungeons.remove(dungeon.getUuid());
+        if (dungeons.remove(dungeon.getUuid()) != null)
+            (new DungeonRemovedEvent(dungeon)).callEvent();
     }
 
     public void loadDungeons() {

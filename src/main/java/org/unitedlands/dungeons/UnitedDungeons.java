@@ -13,8 +13,6 @@ public class UnitedDungeons extends JavaPlugin {
 
     private static UnitedDungeons instance;
 
-    // private MapTownyIntegration mapTownyIntegration;
-
     @Override
     public void onEnable() {
 
@@ -53,11 +51,6 @@ public class UnitedDungeons extends JavaPlugin {
         Plugin ul = Bukkit.getPluginManager().getPlugin("UnitedLands");
         if (ul != null && ul.isEnabled())
             United.logger().info("UnitedLands found, enabling integration.");
-        // Plugin mapTowny = Bukkit.getPluginManager().getPlugin("MapTowny");
-        // if (mapTowny != null && mapTowny.isEnabled()) {
-        // United.logger().info("MapTowny found, enabling integration.");
-        // mapTownyIntegration = new MapTownyIntegration(this);
-        // }
     }
 
     @Override

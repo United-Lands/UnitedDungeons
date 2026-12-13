@@ -23,6 +23,7 @@ import org.unitedlands.dungeons.UnitedDungeons;
 import org.unitedlands.dungeons.classes.configs.UnitedDungeonsConfig;
 import org.unitedlands.dungeons.events.DungeonCompleteEvent;
 import org.unitedlands.dungeons.events.DungeonOpenEvent;
+import org.unitedlands.dungeons.events.DungeonUpdatedEvent;
 import org.unitedlands.dungeons.events.HighscoreEvent;
 import org.unitedlands.dungeons.events.PlayerEnterDungeonEvent;
 import org.unitedlands.dungeons.events.PlayerEnterRoomEvent;
@@ -397,6 +398,8 @@ public class Dungeon {
                 United.formatter().formatDuration(this.getRemainingLockTime()));
 
         DungeonManager.instance().saveDungeon(this);
+
+        (new DungeonUpdatedEvent(this)).callEvent();
     }
 
     public boolean isPlayerOnLockCooldown(UUID playerId) {
@@ -474,6 +477,8 @@ public class Dungeon {
             lockedPlayersInDungeon = new HashSet<>();
             lockStartTime = 0;
             isLocked = false;
+
+            (new DungeonUpdatedEvent(this)).callEvent();
         }
     }
 
@@ -578,6 +583,8 @@ public class Dungeon {
 
         if (isActive) {
             (new DungeonOpenEvent(this)).callEvent();
+        } else {
+            (new DungeonUpdatedEvent(this)).callEvent();
         }
 
         United.logger().info("Dungeon " + this.name + " reset");
@@ -592,6 +599,7 @@ public class Dungeon {
             }
         }
 
+        var wasOnCooldown = isOnCooldown;
         cooldownStart = 0;
         isOnCooldown = false;
 
@@ -604,14 +612,21 @@ public class Dungeon {
         playersInDungeon = new ArrayList<>();
         sleepStartTime = System.currentTimeMillis();
 
+        if (wasOnCooldown)
+            (new DungeonUpdatedEvent(this)).callEvent();
+
         United.logger().info("Dungeon " + this.name + " auto-resetting");
     }
 
     public void resetLock() {
+        var wasLocked = isLocked;
         partyLeader = null;
         lockedPlayersInDungeon = new HashSet<>();
         isLocked = false;
         lockStartTime = 0;
+
+        if (wasLocked)
+            (new DungeonUpdatedEvent(this)).callEvent();
     }
 
     public Set<Spawner> getSpawners() {
@@ -629,6 +644,18 @@ public class Dungeon {
             return 0L;
         var cooldownLeft = (cooldownTime * 1000) - (System.currentTimeMillis() - cooldownStart);
         return (long) cooldownLeft;
+    }
+
+    public long getCooldownEndTime() {
+        if (!isOnCooldown)
+            return 0L;
+        return cooldownStart + cooldownTime * 1000;
+    }
+
+    public long getLockEndTime() {
+        if (!isLocked)
+            return 0L;
+        return lockStartTime + lockTime * 1000;
     }
 
     public Long getRemainingLockTime() {
@@ -838,7 +865,11 @@ public class Dungeon {
     }
 
     public void setActive(boolean isActive) {
+        var changed = this.isActive != isActive;
         this.isActive = isActive;
+
+        if (changed)
+            (new DungeonUpdatedEvent(this)).callEvent();
     }
 
     public boolean isSleeping() {

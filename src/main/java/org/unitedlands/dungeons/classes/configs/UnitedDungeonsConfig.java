@@ -46,4 +46,19 @@ public interface UnitedDungeonsConfig extends UnitedConfigHandler {
         @UnitedSetting(key = "enabled", def = "true") boolean enabled
     ) { }
 
+    @UnitedSection(key = "map")
+    MapSettings map();
+
+    record MapSettings(
+        @UnitedSetting(key = "enabled",            def = "true")                      boolean enabled,
+        @UnitedSetting(key = "time-format",        def = "dd MMM HH:mm z")            String  timeFormat,
+        @UnitedSetting(key = "fill-color",         def = "#ff694033")                 String  fillColor,
+        @UnitedSetting(key = "stroke-color",       def = "#ff6940")                   String  strokeColor,
+        @UnitedSetting(key = "status.open",        def = "Open")                      String  statusOpen,
+        @UnitedSetting(key = "status.closed",      def = "Closed")                    String  statusClosed,
+        @UnitedSetting(key = "status.locked",      def = "Locked (until {end})")      String  statusLocked,
+        @UnitedSetting(key = "status.on-cooldown", def = "On Cooldown (until {end})") String  statusOnCooldown,
+        @UnitedSetting(key = "info-box",           def = "{dungeon-name}")            String  infoBox
+    ) { }
+
 }
