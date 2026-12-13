@@ -13,6 +13,7 @@ import org.unitedlands.dungeons.commands.admin.dungeon.CmdDungeonAdminDungeon;
 import org.unitedlands.dungeons.events.DungeonUpdatedEvent;
 import org.unitedlands.dungeons.managers.DungeonManager;
 import org.unitedlands.dungeons.utils.FieldHelper;
+import org.unitedlands.dungeons.utils.DungeonEditor;
 import org.unitedlands.registrars.command.UnitedCommandExecutor;
 import org.unitedlands.utils.United;
 
@@ -105,7 +106,7 @@ public class CmdDungeonAdminDungeonSet implements UnitedCommandExecutor {
         
         var delta = newLocation.subtract(oldLocation);
         for (Room room : dungeon.getRooms()) {
-            dungeon.shiftRoom(room, delta);
+            DungeonEditor.shiftRoom(room, delta);
         }
 
         dungeon.setLocation(player.getLocation());

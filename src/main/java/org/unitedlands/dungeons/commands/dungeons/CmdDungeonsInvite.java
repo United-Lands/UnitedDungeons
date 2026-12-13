@@ -10,6 +10,7 @@ import org.bukkit.entity.Player;
 import org.unitedlands.annotations.UnitedSubCommand;
 import org.unitedlands.dungeons.commands.CmdDungeons;
 import org.unitedlands.dungeons.managers.DungeonManager;
+import org.unitedlands.dungeons.managers.DungeonController;
 import org.unitedlands.registrars.command.UnitedCommandExecutor;
 import org.unitedlands.utils.United;
 
@@ -44,17 +45,17 @@ public class CmdDungeonsInvite implements UnitedCommandExecutor {
             return;
         }
 
-        if (!dungeon.isLocked()) {
+        if (!dungeon.getSession().isLocked()) {
             United.messenger().send(sender, "general-errors.dungeon-not-locked");
             return;
         }
 
-        if (!dungeon.isPlayerLockedInDungeon(player)) {
+        if (!dungeon.getSession().isPlayerLocked(player)) {
             United.messenger().send(sender, "general-errors.not-in-party");
             return;
         }
 
-        if (!dungeon.isPartyLeader(player)) {
+        if (!dungeon.getSession().isPartyLeader(player)) {
             United.messenger().send(sender, "general-errors.not-party-leader");
             return;
         }
@@ -65,7 +66,7 @@ public class CmdDungeonsInvite implements UnitedCommandExecutor {
             return;
         }
 
-        dungeon.invitePlayer(playerToInvite);
+        DungeonController.instance().invitePlayer(dungeon, playerToInvite);
         United.messenger().send(sender, "player.invite.success");
         United.messenger().send(playerToInvite, "player.invite.received", dungeon.getCleanName());
 

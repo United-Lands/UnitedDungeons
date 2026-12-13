@@ -9,6 +9,7 @@ import org.unitedlands.dungeons.UnitedDungeons;
 import org.unitedlands.dungeons.classes.configs.UnitedDungeonsConfig;
 import org.unitedlands.dungeons.commands.CmdDungeonsAdmin;
 import org.unitedlands.dungeons.managers.DungeonManager;
+import org.unitedlands.dungeons.managers.DungeonController;
 import org.unitedlands.registrars.command.UnitedCommandExecutor;
 import org.unitedlands.registrars.messages.UnitedMessagesRegistrar;
 import org.unitedlands.utils.United;
@@ -28,7 +29,7 @@ public class CmdDungeonsAdminReload implements UnitedCommandExecutor{
     @Override
     public void handleCommand(CommandSender sender, String[] args) {
 
-        DungeonManager.instance().stopChecks();
+        DungeonController.instance().stopChecks();
         UnitedDungeonsConfig.get().reload();
         UnitedMessagesRegistrar.reload(UnitedDungeons.instance());
 
@@ -36,7 +37,7 @@ public class CmdDungeonsAdminReload implements UnitedCommandExecutor{
             DungeonManager.instance().loadDungeons();
         }
 
-        DungeonManager.instance().startChecks();
+        DungeonController.instance().startChecks();
 
         United.messenger().send(sender, "reload");
     }

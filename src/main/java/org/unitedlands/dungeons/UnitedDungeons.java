@@ -3,6 +3,7 @@ package org.unitedlands.dungeons;
 import org.bukkit.Bukkit;
 import org.bukkit.plugin.Plugin;
 import org.bukkit.plugin.java.JavaPlugin;
+import org.unitedlands.dungeons.managers.DungeonController;
 import org.unitedlands.dungeons.managers.DungeonManager;
 import org.unitedlands.dungeons.managers.EffectsManager;
 import org.unitedlands.dungeons.managers.LootChestManager;
@@ -42,6 +43,7 @@ public class UnitedDungeons extends JavaPlugin {
 
     private void createManagers() {
         new DungeonManager();
+        new DungeonController();
         new LootChestManager();
         new MobManager();
         new EffectsManager();
@@ -60,12 +62,16 @@ public class UnitedDungeons extends JavaPlugin {
                 EffectsManager.instance().shutdown();
         });
         runShutdownStep("dungeon checks", () -> {
-            if (DungeonManager.instance() != null)
-                DungeonManager.instance().stopChecks();
+            if (DungeonController.instance() != null && DungeonManager.instance() != null)
+                DungeonController.instance().stopChecks();
         });
         runShutdownStep("dungeon data", () -> {
             if (DungeonManager.instance() != null)
                 DungeonManager.instance().saveAllDungeons();
+        });
+        runShutdownStep("data writer", () -> {
+            if (DungeonManager.instance() != null)
+                DungeonManager.instance().shutdownDataWriter();
         });
     }
 

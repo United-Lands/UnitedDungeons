@@ -7,6 +7,7 @@ import org.bukkit.event.server.ServerLoadEvent;
 import org.unitedlands.annotations.UnitedListener;
 import org.unitedlands.dungeons.managers.DungeonManager;
 import org.unitedlands.dungeons.managers.EffectsManager;
+import org.unitedlands.dungeons.managers.DungeonController;
 import org.unitedlands.utils.United;
 
 @UnitedListener
@@ -16,7 +17,7 @@ public class ServerListener implements Listener {
     @EventHandler
     public void onServerLoad(ServerLoadEvent event) {
         DungeonManager.instance().loadDungeons();
-        DungeonManager.instance().startChecks();
+        DungeonController.instance().startChecks();
         United.logger().info("UnitedDungeons initialized.");
     }
 

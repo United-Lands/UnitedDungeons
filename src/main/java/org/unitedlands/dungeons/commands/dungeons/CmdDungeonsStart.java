@@ -9,6 +9,7 @@ import org.unitedlands.annotations.UnitedSubCommand;
 import org.unitedlands.dungeons.classes.Room;
 import org.unitedlands.dungeons.commands.CmdDungeons;
 import org.unitedlands.dungeons.managers.DungeonManager;
+import org.unitedlands.dungeons.managers.DungeonController;
 import org.unitedlands.registrars.command.UnitedCommandExecutor;
 import org.unitedlands.utils.United;
 
@@ -47,9 +48,9 @@ public class CmdDungeonsStart implements UnitedCommandExecutor {
             return;
         }
 
-        if (dungeon.isLocked()) {
+        if (dungeon.getSession().isLocked()) {
             United.messenger().send(sender, "dungeon.status.locked",
-                    United.formatter().formatDuration(dungeon.getRemainingLockTime()));
+                    United.formatter().formatDuration(dungeon.getSession().getRemainingLockTime()));
             return;
         }
 
@@ -79,7 +80,7 @@ public class CmdDungeonsStart implements UnitedCommandExecutor {
             }
         }
 
-        dungeon.lockDungeon(player);
+        DungeonController.instance().lockDungeon(dungeon, player);
     }
 
 }

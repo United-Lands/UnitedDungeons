@@ -32,10 +32,10 @@ public class MobManager {
         double level = 1;
         if (dungeon.scaleMobLevels())
         {
-            if (dungeon.isLocked() && dungeon.getLockedPlayersInDungeon().size() > 1)
-                level = dungeon.getLockedPlayersInDungeon().size();
-            else if (dungeon.getPlayersInDungeon().size() > 1)
-                level = dungeon.getPlayersInDungeon().size();
+            if (dungeon.getSession().isLocked() && dungeon.getSession().getLockedPlayers().size() > 1)
+                level = dungeon.getSession().getLockedPlayers().size();
+            else if (dungeon.getSession().getPlayersInDungeon().size() > 1)
+                level = dungeon.getSession().getPlayersInDungeon().size();
         }
 
         var newMobUuid = UnitedLib.getInstance().getMobFactory().createMobAtLocation(spawner.getMobType(), spawner.getLocation(), level);

@@ -10,6 +10,7 @@ import org.bukkit.entity.Player;
 import org.unitedlands.annotations.UnitedSubCommand;
 import org.unitedlands.dungeons.commands.admin.dungeon.CmdDungeonAdminDungeon;
 import org.unitedlands.dungeons.managers.DungeonManager;
+import org.unitedlands.dungeons.managers.DungeonController;
 import org.unitedlands.registrars.command.UnitedCommandExecutor;
 import org.unitedlands.utils.United;
 
@@ -42,7 +43,7 @@ public class CmdDungeonAdminDungeonKick implements UnitedCommandExecutor {
             return;
         }
 
-        if (!dungeon.isLocked()) {
+        if (!dungeon.getSession().isLocked()) {
             United.messenger().send(sender, "general-errors.dungeon-not-locked");
             return;
         }
@@ -53,12 +54,12 @@ public class CmdDungeonAdminDungeonKick implements UnitedCommandExecutor {
             return;
         }
 
-        if (!dungeon.isPlayerLockedInDungeon(playerToKick)) {
+        if (!dungeon.getSession().isPlayerLocked(playerToKick)) {
             United.messenger().send(sender, "general-errors.player-not-in-party");
             return;
         }
 
-        dungeon.removeLockedPlayer(playerToKick);
+        DungeonController.instance().removeLockedPlayer(dungeon, playerToKick);
         United.messenger().send(sender, "admin.dungeon.kick.success", playerToKick.getName());
     }
 }

@@ -1,26 +1,23 @@
 package org.unitedlands.dungeons.managers;
 
 import java.io.File;
-import java.io.IOException;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import java.util.function.Consumer;
 import java.util.stream.Collectors;
 
 import org.bukkit.Location;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
-import org.bukkit.scheduler.BukkitRunnable;
-import org.bukkit.scheduler.BukkitTask;
 import org.unitedlands.dungeons.UnitedDungeons;
 import org.unitedlands.dungeons.classes.Dungeon;
 import org.unitedlands.dungeons.events.DungeonRemovedEvent;
 import org.unitedlands.dungeons.classes.Room;
-import org.unitedlands.dungeons.classes.Spawner;
-import org.unitedlands.dungeons.classes.configs.UnitedDungeonsConfig;
+import org.unitedlands.dungeons.utils.DataWriter;
 import org.unitedlands.dungeons.utils.JsonUtils;
 import org.unitedlands.utils.United;
 
@@ -35,10 +32,11 @@ public class DungeonManager {
     private Map<UUID, Dungeon> editSessions = new HashMap<>();
     private Map<UUID, Dungeon> dungeons = new HashMap<>();
 
-    private BukkitTask dungeonCheckerTask;
+    private final DataWriter dataWriter;
 
     public DungeonManager() {
         instance = this;
+        dataWriter = new DataWriter(UnitedDungeons.instance());
     }
 
     // #region Public utility functions
@@ -105,7 +103,7 @@ public class DungeonManager {
 
     public Dungeon getPlayerDungeon(Player player) {
         for (var dungeon : dungeons.values()) {
-            if (dungeon.isPlayerInDungeon(player))
+            if (dungeon.getSession().isPlayerInDungeon(player))
                 return dungeon;
         }
         return null;
@@ -139,7 +137,7 @@ public class DungeonManager {
         String directoryPath = File.separator + "dungeons";
         File directory = new File(UnitedDungeons.instance().getDataFolder(), directoryPath);
 
-        File[] filesList = directory.listFiles();
+        File[] filesList = directory.listFiles((dir, fileName) -> fileName.toLowerCase().endsWith(".json"));
 
         if (filesList != null) {
             for (File file : filesList) {
@@ -148,7 +146,7 @@ public class DungeonManager {
                     for (var room : dungeon.getRooms())
                         room.setDungeon(dungeon);
                     dungeons.put(dungeon.getUuid(), dungeon);
-                    dungeon.reset();
+                    DungeonController.instance().restoreAfterLoad(dungeon);
                     United.logger().info("Dungeon " + dungeon.getName() + " loaded.");
                 } else {
                     United.logger().error("Error loading dungeon file " + file.getName());
@@ -159,119 +157,49 @@ public class DungeonManager {
         LootChestManager.instance().loadLootChests(dungeons.values());
     }
 
-    public void startChecks() {
-
-        United.logger().info("Starting dungeon checks...");
-
-        if (dungeonCheckerTask != null)
-            dungeonCheckerTask.cancel();
-
-        var frequency = UnitedDungeonsConfig.get().general().tickFrequency();
-
-        dungeonCheckerTask = new BukkitRunnable() {
-            @Override
-            public void run() {
-
-                for (Dungeon dungeon : dungeons.values()) {
-
-                    if (!dungeon.isActive())
-                        continue;
-
-                    dungeon.checkPlayerProximity();
-                    dungeon.checkCooldown();
-                    dungeon.checkPlayerLockCooldowns();
-
-                    if (!dungeon.isSleeping()) {
-                        dungeon.checkPlayerActivity();
-                        if (dungeon.isOnCooldown()) {
-                            continue;
-                        } else if (dungeon.requireLock() && !dungeon.isLocked()) {
-                            continue;
-                        } else {
-                            dungeon.checkLock();
-                            dungeon.checkRooms();
-                        }
-                    } else {
-                        if (dungeon.isOnCooldown()) {
-                            continue;
-                        } else {
-                            var autoResetTime = UnitedDungeonsConfig.get().general().autoResetTime();
-                            if (autoResetTime != -1L) {
-                                var sleepStart = dungeon.getSleepStartTime();
-                                if (System.currentTimeMillis() - sleepStart > autoResetTime * 1000L) {
-                                    dungeon.autoReset();
-                                }
-                            }
-                        }
-                    }
-                }
-
-                MobManager.instance().pruneMobs();
-            }
-        }.runTaskTimer(UnitedDungeons.instance(), 0L, frequency * 20L);
-    }
-
-    public void stopChecks() {
-        United.logger().info("Clearing dungeon mobs...");
-        for (Dungeon dungeon : dungeons.values()) {
-            var spawners = dungeon.getSpawners();
-            if (spawners != null) {
-                for (Spawner s : spawners) {
-                    MobManager.instance().removeAllSpawnerMobs(s);
-                }
-            }
-        }
-        United.logger().info("Stopping dungeon checks...");
-        if (dungeonCheckerTask != null) {
-            dungeonCheckerTask.cancel();
-            dungeonCheckerTask = null;
-        }
-    }
-
     public void saveAllDungeons() {
         United.logger().info("Saving dungeons...");
-        for (Dungeon dungeon : dungeons.values()) {
-            if (!saveDungeon(dungeon))
-                United.logger().error("Could not save dungeon " + dungeon.getName());
-        }
+        for (Dungeon dungeon : dungeons.values())
+            saveDungeon(dungeon);
     }
 
     public void saveDungeon(Dungeon dungeon, CommandSender sender) {
-        if (!saveDungeon(dungeon)) {
-            United.messenger().send(sender, "admin.save.error");
-        } else {
-            United.messenger().send(sender, "admin.save.success");
+        saveDungeon(dungeon, success -> United.messenger().send(sender,
+                success ? "admin.save.success" : "admin.save.error"));
+    }
+
+    public void saveDungeon(Dungeon dungeon) {
+        saveDungeon(dungeon, (Consumer<Boolean>) null);
+    }
+
+    public void saveDungeon(Dungeon dungeon, Consumer<Boolean> callback) {
+        try {
+            dataWriter.save(getDungeonFile(dungeon), dungeon, callback);
+        } catch (Exception ex) {
+            United.logger().error("Could not serialize dungeon " + dungeon.getName() + ": " + JsonUtils.describe(ex));
+            if (callback != null)
+                callback.accept(false);
         }
     }
 
-    public boolean saveDungeon(Dungeon dungeon) {
-        var uuid = dungeon.getUuid();
-        var filePath = File.separator + "dungeons" + File.separator + uuid + ".json";
+    public void deleteDungeonFile(Dungeon dungeon, Consumer<Boolean> callback) {
+        dataWriter.delete(getDungeonFile(dungeon), callback);
+    }
 
-        File dungeonFile = new File(UnitedDungeons.instance().getDataFolder(), filePath);
-        if (!dungeonFile.exists()) {
-            dungeonFile.getParentFile().mkdirs();
-            try {
-                dungeonFile.createNewFile();
-            } catch (IOException ex) {
-                United.logger().error(ex.getMessage());
-            }
-        }
+    public void shutdownDataWriter() {
+        dataWriter.flush();
+        dataWriter.shutdown();
+    }
 
-        try {
-            JsonUtils.saveObjectToFile(dungeon, dungeonFile);
-            return true;
-        } catch (IOException ex) {
-            United.logger().error(ex.getMessage());
-            return false;
-        }
+    private File getDungeonFile(Dungeon dungeon) {
+        return new File(new File(UnitedDungeons.instance().getDataFolder(), "dungeons"), dungeon.getUuid() + ".json");
     }
 
     public Dungeon loadDungeon(File file) {
         try {
             return JsonUtils.loadObjectFromFile(file, Dungeon.class);
-        } catch (IOException ex) {
-            United.logger().error(ex.getMessage());
+        } catch (Exception ex) {
+            United.logger().error("Could not read dungeon file " + file.getName() + ": " + JsonUtils.describe(ex));
             return null;
         }
     }

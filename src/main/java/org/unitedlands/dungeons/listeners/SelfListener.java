@@ -30,7 +30,7 @@ public class SelfListener implements Listener {
         var dungeon = event.getDungeon();
         var room = event.getRoom();
 
-        if (dungeon.isOnCooldown() || dungeon.isLocked())
+        if (dungeon.isOnCooldown() || dungeon.getSession().isLocked())
             return;
 
         if (room.showTitle()) {
@@ -54,10 +54,10 @@ public class SelfListener implements Listener {
             EffectsManager.instance().playBossMusicForPlayer(player, location);
         }
 
-        if (dungeon.isActive() && !dungeon.isOnCooldown() && !dungeon.isLocked() && room.enableLocking()) {
+        if (dungeon.isActive() && !dungeon.isOnCooldown() && !dungeon.getSession().isLocked() && room.enableLocking()) {
             United.messenger().send(player, "dungeon.room.lockable");
 
-        } else if (dungeon.requireLock() && !dungeon.isLocked()) {
+        } else if (dungeon.requireLock() && !dungeon.getSession().isLocked()) {
             United.messenger().send(player, "dungeon.requires-locking");
         }
     }
@@ -82,7 +82,7 @@ public class SelfListener implements Listener {
                     United.formatter().formatDuration(dungeon.getRemainingCooldown()));
         }
 
-        United.messenger().send(dungeon.getPlayersInPullout(),
+        United.messenger().send(dungeon.getSession().getPlayersInPullout(),
                 "dungeon.complete-countdown",
                 United.formatter().formatDuration(dungeon.getPulloutTime() * 1000));
     }
@@ -109,7 +109,7 @@ public class SelfListener implements Listener {
         var highscore = event.getHighscore();
         var placement = event.getPlacement();
 
-        United.messenger().send(dungeon.getPlayersInDungeon(),
+        United.messenger().send(dungeon.getSession().getPlayersInDungeon(),
                 "dungeon.new-highscore",
                 United.formatter().formatDuration(highscore.getTime()), placement);
 

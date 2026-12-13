@@ -11,6 +11,7 @@ import org.unitedlands.dungeons.classes.Dungeon;
 import org.unitedlands.dungeons.classes.Room;
 import org.unitedlands.dungeons.commands.admin.room.CmdDungeonAdminRoom;
 import org.unitedlands.dungeons.managers.DungeonManager;
+import org.unitedlands.dungeons.utils.DungeonEditor;
 import org.unitedlands.registrars.command.UnitedCommandExecutor;
 import org.unitedlands.utils.United;
 
@@ -80,7 +81,7 @@ public class CmdDungeonAdminRoomExpand implements UnitedCommandExecutor {
             }
         }
 
-        dungeon.expandRoom(room, axis, value);
+        DungeonEditor.expandRoom(room, axis, value);
 
         DungeonManager.instance().saveDungeon(dungeon, sender);
 

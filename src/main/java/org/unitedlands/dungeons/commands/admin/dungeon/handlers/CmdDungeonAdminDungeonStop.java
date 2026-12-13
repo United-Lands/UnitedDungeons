@@ -11,6 +11,7 @@ import org.unitedlands.dungeons.classes.Spawner;
 import org.unitedlands.dungeons.commands.admin.dungeon.CmdDungeonAdminDungeon;
 import org.unitedlands.dungeons.managers.DungeonManager;
 import org.unitedlands.dungeons.managers.MobManager;
+import org.unitedlands.dungeons.managers.DungeonController;
 import org.unitedlands.registrars.command.UnitedCommandExecutor;
 import org.unitedlands.utils.United;
 
@@ -58,7 +59,7 @@ public class CmdDungeonAdminDungeonStop implements UnitedCommandExecutor {
         }
 
         dungeon.setActive(false);
-        dungeon.reset();
+        DungeonController.instance().reset(dungeon);
 
         United.messenger().send(sender, "admin.dungeon.stop.success");
 

@@ -29,13 +29,13 @@ public class CmdDungeonsParty implements UnitedCommandExecutor {
             return;
         }
 
-        if (!dungeon.isPlayerLockedInDungeon(player)) {
+        if (!dungeon.getSession().isPlayerLocked(player)) {
             United.messenger().send(sender, "general-errors.not-in-party");
             return;
         }
 
-        var leaderName = dungeon.getPartyLeaderName();
-        var memberNames = String.join(", ", dungeon.getLockedPlayerNames());
+        var leaderName = dungeon.getSession().getPartyLeaderName();
+        var memberNames = String.join(", ", dungeon.getSession().getLockedPlayerNames());
 
         United.messenger().send(player, "player.party.info",
                 leaderName, memberNames);

@@ -61,9 +61,9 @@ public class UnitedLandsIntegration implements Listener {
         String status = United.messenger().get("dungeon.state.open", plugin);
         if (!dungeon.isActive()) {
             status = United.messenger().get("dungeon.state.closed", plugin);
-        } else if (dungeon.isLocked()) {
+        } else if (dungeon.getSession().isLocked()) {
             status = United.messenger().get("dungeon.state.locked", plugin,
-                    United.formatter().formatDuration(dungeon.getRemainingLockTime()));
+                    United.formatter().formatDuration(dungeon.getSession().getRemainingLockTime()));
         } else if (dungeon.isOnCooldown()) {
             status = United.messenger().get("dungeon.state.on-cooldown", plugin,
                     United.formatter().formatDuration(dungeon.getRemainingCooldown()));
@@ -86,8 +86,8 @@ public class UnitedLandsIntegration implements Listener {
         String status = settings.statusOpen();
         if (!dungeon.isActive()) {
             status = settings.statusClosed();
-        } else if (dungeon.isLocked()) {
-            status = settings.statusLocked().replace("{end}", formatEndTime(dungeon.getLockEndTime()));
+        } else if (dungeon.getSession().isLocked()) {
+            status = settings.statusLocked().replace("{end}", formatEndTime(dungeon.getSession().getLockEndTime()));
         } else if (dungeon.isOnCooldown()) {
             status = settings.statusOnCooldown().replace("{end}", formatEndTime(dungeon.getCooldownEndTime()));
         }

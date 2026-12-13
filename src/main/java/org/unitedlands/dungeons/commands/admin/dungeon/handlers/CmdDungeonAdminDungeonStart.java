@@ -9,6 +9,7 @@ import org.unitedlands.annotations.UnitedSubCommand;
 import org.unitedlands.dungeons.classes.Dungeon;
 import org.unitedlands.dungeons.commands.admin.dungeon.CmdDungeonAdminDungeon;
 import org.unitedlands.dungeons.managers.DungeonManager;
+import org.unitedlands.dungeons.managers.DungeonController;
 import org.unitedlands.registrars.command.UnitedCommandExecutor;
 import org.unitedlands.utils.United;
 
@@ -61,7 +62,7 @@ public class CmdDungeonAdminDungeonStart implements UnitedCommandExecutor {
         }
 
         dungeon.setActive(true);
-        dungeon.reset();
+        DungeonController.instance().reset(dungeon);
 
         United.messenger().send(sender, "admin.dungeon.start.success");
 

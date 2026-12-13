@@ -47,8 +47,8 @@ public class CmdDungeonsInfo implements UnitedCommandExecutor {
         String status = "";
         if (dungeon.isOnCooldown()) {
             status = United.messenger().get(sender, "dungeon.state.on-cooldown", United.formatter().formatDuration(dungeon.getRemainingCooldown()));
-        } else if (dungeon.isLocked()) {
-            status = United.messenger().get(sender, "dungeon.state.locked", United.formatter().formatDuration(dungeon.getRemainingLockTime()));
+        } else if (dungeon.getSession().isLocked()) {
+            status = United.messenger().get(sender, "dungeon.state.locked", United.formatter().formatDuration(dungeon.getSession().getRemainingLockTime()));
         } else if (!dungeon.isActive()) {
             status = United.messenger().get(sender, "dungeon.state.closed");
         } else {
@@ -56,9 +56,9 @@ public class CmdDungeonsInfo implements UnitedCommandExecutor {
         }
 
         String players = "-";
-        if (!dungeon.getPlayersInDungeon().isEmpty())
+        if (!dungeon.getSession().getPlayersInDungeon().isEmpty())
         {
-            players = String.join(", ", dungeon.getPlayersInDungeon().stream().map(p -> p.getName()).collect(Collectors.toSet()));
+            players = String.join(", ", dungeon.getSession().getPlayersInDungeon().stream().map(p -> p.getName()).collect(Collectors.toSet()));
         }
 
         // TODO: replace with Info screen?
