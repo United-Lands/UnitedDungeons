@@ -71,6 +71,10 @@ public class DungeonManager {
         return dungeons.values().stream().filter(d -> d.getName().equals(name)).findFirst().orElse(null);
     }
 
+    public boolean isReservedDungeonName(String name) {
+        return name == null || name.isBlank() || name.equalsIgnoreCase("NULL") || name.equalsIgnoreCase("clear");
+    }
+
     public Dungeon getClosestDungeon(Location location) {
 
         if (dungeons == null || dungeons.isEmpty())

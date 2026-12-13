@@ -177,12 +177,27 @@ public class Dungeon {
         return rooms;
     }
 
+    public Room getRoom(String name) {
+        return getRooms().stream().filter(r -> r.getName() != null && r.getName().equals(name)).findFirst()
+                .orElse(null);
+    }
+
     public void addRoom(@NotNull Room room) {
         getRooms().add(room);
     }
 
     public void removeRoom(@NotNull Room room) {
-        getRooms().remove(room);
+        if (!getRooms().remove(room))
+            return;
+
+        var name = room.getName();
+        if (name == null)
+            return;
+
+        for (Room otherRoom : getRooms()) {
+            if (name.equals(otherRoom.getNeedsOtherRoomCompleted()))
+                otherRoom.setNeedsOtherRoomCompleted(null);
+        }
     }
 
     public Set<Spawner> getSpawners() {

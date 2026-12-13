@@ -63,6 +63,8 @@ public class CmdDungeonAdminDungeonSet implements UnitedCommandExecutor {
             handleSetLocation(player, dungeon);
         } else if (args[0].equals("warp")) {
             handleSetWarp(player, dungeon);
+        } else if (args[0].equals("name")) {
+            handleSetName(player, dungeon, args);
         } else {
             handleSetField(player, dungeon, args);
         }
@@ -82,8 +84,33 @@ public class CmdDungeonAdminDungeonSet implements UnitedCommandExecutor {
 
         saveDungeon(player, dungeon);
 
-        if (args[0].equals("name") || args[0].equals("description"))
+        if (args[0].equals("description"))
             (new DungeonUpdatedEvent(dungeon)).callEvent();
+    }
+
+    private void handleSetName(Player player, Dungeon dungeon, String[] args) {
+        if (args.length != 2) {
+            sendUsage(player);
+            return;
+        }
+
+        var name = args[1].trim();
+        if (DungeonManager.instance().isReservedDungeonName(name)) {
+            United.messenger().send(player, "admin.dungeon.set.invalid-name", name);
+            return;
+        }
+
+        var existingDungeon = DungeonManager.instance().getDungeon(name);
+        if (existingDungeon != null && existingDungeon != dungeon) {
+            United.messenger().send(player, "admin.dungeon.set.name-taken");
+            return;
+        }
+
+        DungeonManager.instance().renameDungeon(dungeon, name);
+
+        saveDungeon(player, dungeon);
+
+        (new DungeonUpdatedEvent(dungeon)).callEvent();
     }
 
     private void handleSetWarp(Player player, Dungeon dungeon) {

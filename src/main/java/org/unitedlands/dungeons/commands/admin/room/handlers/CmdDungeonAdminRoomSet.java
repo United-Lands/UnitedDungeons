@@ -2,7 +2,9 @@ package org.unitedlands.dungeons.commands.admin.room.handlers;
 
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
@@ -59,11 +61,69 @@ public class CmdDungeonAdminRoomSet implements UnitedCommandExecutor {
             return;
         }
 
-        if (!FieldHelper.setField(sender, room, args[0], args[1]))
+        if (args[0].equals("name")) {
+            if (!handleSetName(sender, dungeon, room, args[1].trim()))
+                return;
+        } else if (args[0].equals("needsOtherRoomCompleted")) {
+            if (!handleSetNeedsOtherRoom(sender, dungeon, room, args[1].trim()))
+                return;
+        } else if (!FieldHelper.setField(sender, room, args[0], args[1])) {
             return;
+        }
 
         DungeonManager.instance().saveDungeon(dungeon, sender);
 
+    }
+
+    private boolean handleSetNeedsOtherRoom(CommandSender sender, Dungeon dungeon, Room room, String name) {
+        if (name.equalsIgnoreCase("NULL")) {
+            room.setNeedsOtherRoomCompleted(null);
+            return true;
+        }
+
+        var requiredRoom = dungeon.getRoom(name);
+        if (requiredRoom == null) {
+            United.messenger().send(sender, "admin.room.unknown-room", name);
+            return false;
+        }
+
+        Set<Room> visited = new HashSet<>();
+        var current = requiredRoom;
+        while (current != null && visited.add(current)) {
+            if (current.equals(room)) {
+                United.messenger().send(sender, "admin.room.circular-requirement", name);
+                return false;
+            }
+            var next = current.getNeedsOtherRoomCompleted();
+            current = next == null ? null : dungeon.getRoom(next);
+        }
+
+        room.setNeedsOtherRoomCompleted(requiredRoom.getName());
+        return true;
+    }
+
+    private boolean handleSetName(CommandSender sender, Dungeon dungeon, Room room, String name) {
+        if (Room.isReservedName(name)) {
+            United.messenger().send(sender, "admin.room.invalid-name", name);
+            return false;
+        }
+
+        var existingRoom = dungeon.getRoom(name);
+        if (existingRoom != null && !existingRoom.equals(room)) {
+            United.messenger().send(sender, "admin.room.name-taken");
+            return false;
+        }
+
+        var oldName = room.getName();
+        room.setName(name);
+
+        if (oldName != null) {
+            for (Room otherRoom : dungeon.getRooms()) {
+                if (oldName.equals(otherRoom.getNeedsOtherRoomCompleted()))
+                    otherRoom.setNeedsOtherRoomCompleted(name);
+            }
+        }
+        return true;
     }
 
 }

@@ -20,6 +20,8 @@ admin:
       unknown-settlement: <error>Unknown settlement {1}.</error>
     set:
       in-room: <error>This command can only be used outside of a dungeon room.</error>
+      invalid-name: "<error>'{1}' can't be used as a dungeon name.</error>"
+      name-taken: <error>A dungeon with the same name already exists.</error>
     start:
       no-rooms: <error>You can't start a dungeon that doesn't have any rooms.</error>
       no-warp: <error>You can't start a dungeon that doesn't have a warp location. Set one with /uda dungeon set warp.</error>
@@ -30,6 +32,10 @@ admin:
     expand:
       too-small: <error>The room size is too small.</error>
     overlap: <warn>This room overlaps an existing room. This may cause issues and should be avoided.</warn>
+    invalid-name: "<error>'{1}' can't be used as a room name.</error>"
+    name-taken: <error>A room with the same name already exists in this dungeon.</error>
+    unknown-room: "<error>There is no room named '{1}' in this dungeon.</error>"
+    circular-requirement: "<error>Room '{1}' already depends on this room, so it can't be required here.</error>"
   save:
     error: <error>Error while saving changes.</error>
     success: <success>All changes saved.</success>

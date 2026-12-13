@@ -102,6 +102,10 @@ public class Room {
         setBoundingBox(box);
     }
 
+    public static boolean isReservedName(String name) {
+        return name == null || name.isBlank() || name.equalsIgnoreCase("NULL");
+    }
+
     // #region State changes
 
     public void complete() {

@@ -35,6 +35,11 @@ public class CmdDungeonAdminDungeonCreate implements UnitedCommandExecutor {
         Player player = (Player) sender;
 
         var name = args[0].trim();
+        if (DungeonManager.instance().isReservedDungeonName(name)) {
+            United.messenger().send(sender, "admin.dungeon.set.invalid-name", name);
+            return;
+        }
+
         var existingDungeon = DungeonManager.instance().getDungeon(name);
         if (existingDungeon != null) {
             United.messenger().send(sender, "admin.dungeon.create.name-taken");

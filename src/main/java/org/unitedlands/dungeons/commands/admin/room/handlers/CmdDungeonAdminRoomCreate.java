@@ -41,6 +41,17 @@ public class CmdDungeonAdminRoomCreate implements UnitedCommandExecutor {
             return;
         }
 
+        var name = args[0].trim();
+        if (Room.isReservedName(name)) {
+            United.messenger().send(sender, "admin.room.invalid-name", name);
+            return;
+        }
+
+        if (dungeon.getRoom(name) != null) {
+            United.messenger().send(sender, "admin.room.name-taken");
+            return;
+        }
+
         var roomLocation = player.getLocation().add(0, 4, 0);
         Room newRoom = null;
 
@@ -64,7 +75,7 @@ public class CmdDungeonAdminRoomCreate implements UnitedCommandExecutor {
             }
         }
 
-        newRoom.setName(args[0]);
+        newRoom.setName(name);
         newRoom.setDungeon(dungeon);
         dungeon.addRoom(newRoom);
 
