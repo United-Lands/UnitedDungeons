@@ -10,6 +10,7 @@ import org.unitedlands.dungeons.classes.Dungeon;
 import org.unitedlands.dungeons.classes.LockChest;
 import org.unitedlands.dungeons.commands.admin.lockchest.CmdDungeonAdminLockChest;
 import org.unitedlands.dungeons.managers.DungeonManager;
+import org.unitedlands.dungeons.utils.DungeonEditor;
 import org.unitedlands.registrars.command.UnitedCommandExecutor;
 import org.unitedlands.utils.United;
 
@@ -52,7 +53,7 @@ public class CmdDungeonAdminLockChestRemove implements UnitedCommandExecutor {
             return;
         }
 
-        room.removeLockChest(chest);
+        DungeonEditor.removeLockChest(room, chest);
 
         DungeonManager.instance().saveDungeon(dungeon, sender);
 

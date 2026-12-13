@@ -22,6 +22,7 @@ import org.bukkit.event.inventory.InventoryType;
 import org.bukkit.inventory.Inventory;
 import org.unitedlands.dungeons.UnitedDungeons;
 import org.unitedlands.dungeons.classes.Barrier;
+import org.unitedlands.dungeons.classes.LockChest;
 import org.unitedlands.dungeons.classes.LootChest;
 import org.unitedlands.dungeons.classes.Room;
 import org.unitedlands.dungeons.classes.SupplyChest;
@@ -65,8 +66,12 @@ public class RoomObjectSpawner {
 
     public static void despawnSupplyChests(Room room) {
         for (SupplyChest chest : room.getSupplyChests()) {
-            chest.getLocation().getBlock().setType(Material.AIR);
+            despawnSupplyChest(chest);
         }
+    }
+
+    public static void despawnSupplyChest(SupplyChest chest) {
+        chest.getLocation().getBlock().setType(Material.AIR);
     }
 
     public static void spawnLootChests(Room room) {
@@ -119,9 +124,13 @@ public class RoomObjectSpawner {
 
     public static void despawnLootChests(Room room) {
         for (LootChest chest : room.getLootChests()) {
-            chest.clearInventories();
-            chest.getLocation().getBlock().setType(Material.AIR);
+            despawnLootChest(chest);
         }
+    }
+
+    public static void despawnLootChest(LootChest chest) {
+        chest.clearInventories();
+        chest.getLocation().getBlock().setType(Material.AIR);
     }
 
     public static void spawnLockChests(Room room) {
@@ -134,8 +143,12 @@ public class RoomObjectSpawner {
 
     public static void despawnLockChests(Room room) {
         for (var lockChest : room.getLockChests()) {
-            lockChest.getLocation().getBlock().setType(Material.AIR, false);
+            despawnLockChest(lockChest);
         }
+    }
+
+    public static void despawnLockChest(LockChest lockChest) {
+        lockChest.getLocation().getBlock().setType(Material.AIR, false);
     }
 
     public static void spawnBarriers(Room room) {
@@ -166,25 +179,29 @@ public class RoomObjectSpawner {
 
     public static void despawnBarriers(Room room, boolean ignoreInverse, boolean ignoreTrigger) {
         for (Barrier barrier : room.getBarriers()) {
-
-            if (!ignoreTrigger && !rollTrigger(barrier))
-                continue;
-
-            Material barrierMaterial = getBarrierMaterial(barrier);
-            if (barrierMaterial == null)
-                continue;
-
-            for (int i = 0; i < barrier.getHeight(); i++) {
-                var block = barrier.getLocation().clone().add(0, i, 0).getBlock();
-                if (!barrier.isInverse() || ignoreInverse) {
-                    block.setType(Material.AIR);
-                } else {
-                    placeBarrierBlock(barrier, block, barrierMaterial);
-                }
-            }
-
-            barrier.getLocation().getWorld().playSound(barrier.getLocation(), Sound.BLOCK_GRAVEL_HIT, 1, 1);
+            despawnBarrier(barrier, ignoreInverse, ignoreTrigger);
         }
+    }
+
+    public static void despawnBarrier(Barrier barrier, boolean ignoreInverse, boolean ignoreTrigger) {
+
+        if (!ignoreTrigger && !rollTrigger(barrier))
+            return;
+
+        Material barrierMaterial = getBarrierMaterial(barrier);
+        if (barrierMaterial == null)
+            return;
+
+        for (int i = 0; i < barrier.getHeight(); i++) {
+            var block = barrier.getLocation().clone().add(0, i, 0).getBlock();
+            if (!barrier.isInverse() || ignoreInverse) {
+                block.setType(Material.AIR);
+            } else {
+                placeBarrierBlock(barrier, block, barrierMaterial);
+            }
+        }
+
+        barrier.getLocation().getWorld().playSound(barrier.getLocation(), Sound.BLOCK_GRAVEL_HIT, 1, 1);
     }
 
     private static void fillLootChest(Room room, LootChest lootChest, List<UUID> playerUUIDs) {

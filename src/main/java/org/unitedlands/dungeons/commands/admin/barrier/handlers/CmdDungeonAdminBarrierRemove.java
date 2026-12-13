@@ -10,6 +10,7 @@ import org.unitedlands.dungeons.classes.Barrier;
 import org.unitedlands.dungeons.classes.Dungeon;
 import org.unitedlands.dungeons.commands.admin.barrier.CmdDungeonAdminBarrier;
 import org.unitedlands.dungeons.managers.DungeonManager;
+import org.unitedlands.dungeons.utils.DungeonEditor;
 import org.unitedlands.registrars.command.UnitedCommandExecutor;
 import org.unitedlands.utils.United;
 
@@ -52,7 +53,7 @@ public class CmdDungeonAdminBarrierRemove implements UnitedCommandExecutor {
             return;
         }
 
-        room.removeBarrier(barrier);
+        DungeonEditor.removeBarrier(room, barrier);
 
         DungeonManager.instance().saveDungeon(dungeon, sender);
     }

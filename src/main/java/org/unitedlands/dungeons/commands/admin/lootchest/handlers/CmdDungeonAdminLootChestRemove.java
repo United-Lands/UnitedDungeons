@@ -10,7 +10,7 @@ import org.unitedlands.dungeons.classes.Dungeon;
 import org.unitedlands.dungeons.classes.LootChest;
 import org.unitedlands.dungeons.commands.admin.lootchest.CmdDungeonAdminLootChest;
 import org.unitedlands.dungeons.managers.DungeonManager;
-import org.unitedlands.dungeons.managers.LootChestManager;
+import org.unitedlands.dungeons.utils.DungeonEditor;
 import org.unitedlands.registrars.command.UnitedCommandExecutor;
 import org.unitedlands.utils.United;
 
@@ -53,8 +53,7 @@ public class CmdDungeonAdminLootChestRemove implements UnitedCommandExecutor {
             return;
         }
 
-        room.removeLootChest(chest);
-        LootChestManager.instance().unregisterLootChest(chest);
+        DungeonEditor.removeLootChest(room, chest);
 
         DungeonManager.instance().saveDungeon(dungeon, sender);
 

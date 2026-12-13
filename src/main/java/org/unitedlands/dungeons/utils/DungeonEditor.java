@@ -71,6 +71,27 @@ public class DungeonEditor {
         room.removeSpawner(spawner);
     }
 
+    public static void removeLootChest(@NotNull Room room, @NotNull LootChest chest) {
+        RoomObjectSpawner.despawnLootChest(chest);
+        LootChestManager.instance().unregisterLootChest(chest);
+        room.removeLootChest(chest);
+    }
+
+    public static void removeLockChest(@NotNull Room room, @NotNull LockChest chest) {
+        RoomObjectSpawner.despawnLockChest(chest);
+        room.removeLockChest(chest);
+    }
+
+    public static void removeSupplyChest(@NotNull Room room, @NotNull SupplyChest chest) {
+        RoomObjectSpawner.despawnSupplyChest(chest);
+        room.removeSupplyChest(chest);
+    }
+
+    public static void removeBarrier(@NotNull Room room, @NotNull Barrier barrier) {
+        RoomObjectSpawner.despawnBarrier(barrier, true, true);
+        room.removeBarrier(barrier);
+    }
+
     public static void expandRoom(@NotNull Room room, @NotNull String axis, @NotNull Long value) {
         var bbox = getExpandedBox(room, axis, value);
 
@@ -87,10 +108,8 @@ public class DungeonEditor {
             if (!bbox.contains(chest.getLocation().toVector()))
                 lootChestsToRemove.add(chest);
         }
-        for (var chest : lootChestsToRemove) {
-            room.removeLootChest(chest);
-            LootChestManager.instance().unregisterLootChest(chest);
-        }
+        for (var chest : lootChestsToRemove)
+            removeLootChest(room, chest);
 
         Set<Barrier> barriersToRemove = new HashSet<>();
         for (Barrier barrier : room.getBarriers()) {
@@ -98,7 +117,7 @@ public class DungeonEditor {
                 barriersToRemove.add(barrier);
         }
         for (var barrier : barriersToRemove)
-            room.removeBarrier(barrier);
+            removeBarrier(room, barrier);
 
         Set<LockChest> lockChestsToRemove = new HashSet<>();
         for (LockChest lockChest : room.getLockChests()) {
@@ -106,7 +125,7 @@ public class DungeonEditor {
                 lockChestsToRemove.add(lockChest);
         }
         for (var lockChest : lockChestsToRemove)
-            room.removeLockChest(lockChest);
+            removeLockChest(room, lockChest);
 
         Set<SupplyChest> supplyChestsToRemove = new HashSet<>();
         for (SupplyChest supplyChest : room.getSupplyChests()) {
@@ -114,7 +133,7 @@ public class DungeonEditor {
                 supplyChestsToRemove.add(supplyChest);
         }
         for (var supplyChest : supplyChestsToRemove)
-            room.removeSupplyChest(supplyChest);
+            removeSupplyChest(room, supplyChest);
 
         room.setBoundingBox(bbox);
     }

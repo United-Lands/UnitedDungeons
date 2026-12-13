@@ -10,6 +10,7 @@ import org.unitedlands.dungeons.classes.Dungeon;
 import org.unitedlands.dungeons.classes.SupplyChest;
 import org.unitedlands.dungeons.commands.admin.supplychest.CmdDungeonAdminSupplyChest;
 import org.unitedlands.dungeons.managers.DungeonManager;
+import org.unitedlands.dungeons.utils.DungeonEditor;
 import org.unitedlands.registrars.command.UnitedCommandExecutor;
 import org.unitedlands.utils.United;
 
@@ -57,7 +58,7 @@ public class CmdDungeonAdminSupplyChestRemove implements UnitedCommandExecutor {
             return;
         }
 
-        room.removeSupplyChest(chest);
+        DungeonEditor.removeSupplyChest(room, chest);
 
         DungeonManager.instance().saveDungeon(dungeon, sender);
 
