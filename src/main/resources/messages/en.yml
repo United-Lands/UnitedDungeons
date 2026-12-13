@@ -50,7 +50,6 @@ dungeon:
   complete-countdown: <label>Congratulations on completing the dungeon. You will be teleported out in <highlight>{1}</highlight>, so get all the loot while you still can!</label>
   new-highscore: <success>Your party's time of {1} is a Top 5 highscore - you've been placed on rank {2}. Good job! <body>Check "/ud highscores" to see your competition.</body></success>
   party:
-    invitation-received: <broadcast>You've been added to the dungeon party in <highlight>{1}</highlight>!</broadcast>
     still-on-lock-cooldown: <error>You can't join this dungeon party because you already joined one recently! ({1} cooldown remaining)</error>
   requires-locking: <body>This dungeon must be <warn>locked</warn> to become active. Head to the lobby room and use "<em>/ud start</em>" to lock it for your dungeon party.</body>
   reset-teleport: <label>The dungeon you were in has been reset. You have been teleported back to the entrance.</label>
@@ -94,6 +93,7 @@ general-errors:
   not-in-party: <error>You're not part of a dungeon party!</error>
   not-in-room: <error>This command can only be used inside of a dungeon room.</error>
   not-party-leader: <error>Only the party leader can use this command.</error>
+  player-already-in-party: <error>{1} is already part of a dungeon party.</error>
   player-not-found: <error>Couldn't find an online player by that name.</error>
   player-not-in-party: <error>Player is not part of a dungeon party.</error>
   unknown-property: "<error>Unknown property: {1}</error>"

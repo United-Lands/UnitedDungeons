@@ -387,8 +387,6 @@ public class DungeonController {
             return;
 
         session.addLockedPlayer(player.getUniqueId());
-
-        United.messenger().send(player, "dungeon.party.invitation-received", dungeon.getCleanName());
     }
 
     public void removeLockedPlayer(Dungeon dungeon, Player player) {

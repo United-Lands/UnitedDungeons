@@ -39,18 +39,8 @@ public class CmdDungeonsInvite implements UnitedCommandExecutor {
         }
 
         Player player = (Player) sender;
-        var dungeon = DungeonManager.instance().getClosestDungeon(player.getLocation());
+        var dungeon = DungeonManager.instance().getPartyDungeon(player);
         if (dungeon == null) {
-            United.messenger().send(sender, "general-errors.no-dungeon-nearby");
-            return;
-        }
-
-        if (!dungeon.getSession().isLocked()) {
-            United.messenger().send(sender, "general-errors.dungeon-not-locked");
-            return;
-        }
-
-        if (!dungeon.getSession().isPlayerLocked(player)) {
             United.messenger().send(sender, "general-errors.not-in-party");
             return;
         }
@@ -63,6 +53,11 @@ public class CmdDungeonsInvite implements UnitedCommandExecutor {
         var playerToInvite = Bukkit.getPlayer(args[0]);
         if (playerToInvite == null) {
             United.messenger().send(sender, "general-errors.player-not-found");
+            return;
+        }
+
+        if (DungeonManager.instance().getPartyDungeon(playerToInvite) != null) {
+            United.messenger().send(sender, "general-errors.player-already-in-party", playerToInvite.getName());
             return;
         }
 
