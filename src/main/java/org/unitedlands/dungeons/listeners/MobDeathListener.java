@@ -5,7 +5,6 @@ import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.event.entity.EntityDeathEvent;
 import org.bukkit.event.entity.EntityExplodeEvent;
-import org.bukkit.event.entity.ExplosionPrimeEvent;
 import org.bukkit.event.entity.CreatureSpawnEvent.SpawnReason;
 import org.jetbrains.annotations.NotNull;
 import org.unitedlands.annotations.UnitedListener;
@@ -21,12 +20,6 @@ public class MobDeathListener implements Listener {
 
     @EventHandler
     public void onMobExplode(EntityExplodeEvent event) {
-        if (event.getEntity() instanceof LivingEntity)
-            handleMobDeath((LivingEntity) event.getEntity());
-    }
-
-    @EventHandler
-    public void onMobExplode2(ExplosionPrimeEvent event) {
         if (event.getEntity() instanceof LivingEntity)
             handleMobDeath((LivingEntity) event.getEntity());
     }

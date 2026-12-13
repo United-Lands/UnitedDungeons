@@ -6,7 +6,7 @@ import org.unitedlands.registrars.command.UnitedCommandExecutor;
 
 @UnitedCommand (
     name = "uniteddungeons",
-    aliases = { "ud", "dungeond" },
+    aliases = { "ud", "dungeons" },
     playerOnly = true
 )
 public class CmdDungeons implements UnitedCommandExecutor {

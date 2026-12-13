@@ -16,8 +16,7 @@ import org.unitedlands.utils.United;
 @UnitedSubCommand (
     parent = CmdDungeonsAdmin.class,
     name = "reload",
-    usage = "/uda reload",
-    playerOnly = true
+    usage = "/uda reload"
 )
 public class CmdDungeonsAdminReload implements UnitedCommandExecutor{
 

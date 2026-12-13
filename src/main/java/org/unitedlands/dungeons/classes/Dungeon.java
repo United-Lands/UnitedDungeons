@@ -29,6 +29,7 @@ import org.unitedlands.dungeons.events.PlayerEnterRoomEvent;
 import org.unitedlands.dungeons.events.PlayerExitDungeonEvent;
 import org.unitedlands.dungeons.events.PlayerExitRoomEvent;
 import org.unitedlands.dungeons.managers.DungeonManager;
+import org.unitedlands.dungeons.managers.LootChestManager;
 import org.unitedlands.dungeons.managers.MobManager;
 import org.unitedlands.dungeons.utils.annotations.Info;
 import org.unitedlands.utils.United;
@@ -703,6 +704,9 @@ public class Dungeon {
         for (LockChest lockChest : room.getLockChests()) {
             lockChest.getLocation().add(shiftVector);
         }
+        for (SupplyChest supplyChest : room.getSupplyChests()) {
+            supplyChest.getLocation().add(shiftVector);
+        }
     }
 
     public void expandRoom(@NotNull Room room, @NotNull String axis, @NotNull Long value) {
@@ -738,8 +742,10 @@ public class Dungeon {
                 chestsToRemove.add(chest);
             }
         }
-        for (var chest : chestsToRemove)
+        for (var chest : chestsToRemove) {
             room.removeLootChest(chest);
+            LootChestManager.instance().unregisterLootChest(chest);
+        }
 
         Set<Barrier> barriersToRemove = new HashSet<>();
         for (Barrier barrier : room.getBarriers()) {
@@ -751,6 +757,22 @@ public class Dungeon {
         }
         for (var chest : barriersToRemove)
             room.removeBarrier(chest);
+
+        Set<LockChest> lockChestsToRemove = new HashSet<>();
+        for (LockChest lockChest : room.getLockChests()) {
+            if (!bbox.contains(lockChest.getLocation().toVector()))
+                lockChestsToRemove.add(lockChest);
+        }
+        for (var lockChest : lockChestsToRemove)
+            room.removeLockChest(lockChest);
+
+        Set<SupplyChest> supplyChestsToRemove = new HashSet<>();
+        for (SupplyChest supplyChest : room.getSupplyChests()) {
+            if (!bbox.contains(supplyChest.getLocation().toVector()))
+                supplyChestsToRemove.add(supplyChest);
+        }
+        for (var supplyChest : supplyChestsToRemove)
+            room.removeSupplyChest(supplyChest);
 
         room.setBoundingBox(bbox);
     }

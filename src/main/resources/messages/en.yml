@@ -102,6 +102,7 @@ player:
   entrance:
     cancelled: <error>Teleportation cancelled.</error>
     countdown: <label>{1}...</label>
+    no-warp: <error>This dungeon has no entrance location.</error>
     teleport: <label>Teleporting in 3 seconds. Move to cancel.</label>
   highscores:
     title: <label>Dungeon Highscores</label>

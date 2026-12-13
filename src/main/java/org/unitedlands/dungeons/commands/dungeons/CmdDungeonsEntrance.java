@@ -49,6 +49,12 @@ public class CmdDungeonsEntrance implements UnitedCommandExecutor {
             return;
         }
 
+        var warpLocation = dungeon.getWarpLocation();
+        if (warpLocation == null) {
+            United.messenger().send(sender, "player.entrance.no-warp");
+            return;
+        }
+
         United.messenger().send(sender, "player.entrance.teleport");
 
         new BukkitRunnable() {
@@ -59,22 +65,27 @@ public class CmdDungeonsEntrance implements UnitedCommandExecutor {
 
             @Override
             public void run() {
-                counter++;
-
-                if (counter <= maxExecutions) {
-                    United.messenger().send(sender, "player.entrance.countdown", maxExecutions - counter + 1);
+                if (!player.isOnline()) {
+                    this.cancel();
+                    return;
                 }
 
                 if (!player.getLocation().getBlock().getLocation().equals(startBlock)) {
                     United.messenger().send(sender, "player.entrance.cancelled");
                     this.cancel();
+                    return;
                 }
 
+                counter++;
+
                 if (counter > maxExecutions) {
-                    player.teleport(dungeon.getWarpLocation());
+                    player.teleport(warpLocation);
                     player.playSound(player.getLocation(), Sound.ENTITY_PLAYER_LEVELUP, 1, 1);
                     this.cancel();
+                    return;
                 }
+
+                United.messenger().send(sender, "player.entrance.countdown", maxExecutions - counter + 1);
             }
         }.runTaskTimer(UnitedDungeons.instance(), 0L, 20L);
         return;
