@@ -3,10 +3,10 @@ package org.unitedlands.dungeons.utils.integrations;
 import java.util.ArrayList;
 import java.util.UUID;
 
-import org.bukkit.Bukkit;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
+import org.unitedlands.annotations.UnitedListener;
 import org.unitedlands.dungeons.UnitedDungeons;
 import org.unitedlands.dungeons.classes.configs.UnitedDungeonsConfig;
 import org.unitedlands.dungeons.managers.DungeonManager;
@@ -16,15 +16,12 @@ import org.unitedlands.unitedlands.classes.infoscreen.InfoScreenComponent;
 import org.unitedlands.unitedlands.classes.metadata.StringMetaDataField;
 import org.unitedlands.utils.United;
 
+@UnitedListener(
+    requirePlugins = { "UnitedLands" }
+)
 public class UnitedLandsIntegration implements Listener {
 
     private final String META_KEYNAME = "uniteddungeons_dungeon";
-
-    public UnitedLandsIntegration() {
-
-        Bukkit.getPluginManager().registerEvents(this, UnitedDungeons.instance());
-
-    }
 
     @EventHandler(priority = EventPriority.HIGH)
     private void onSettlementScreen(SettlementInfoScreenEvent event) {

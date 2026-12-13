@@ -10,10 +10,12 @@ import org.bukkit.event.entity.EntityToggleGlideEvent;
 import org.bukkit.event.entity.ProjectileLaunchEvent;
 import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.inventory.EquipmentSlot;
+import org.unitedlands.annotations.UnitedListener;
 import org.unitedlands.dungeons.managers.DungeonManager;
 import org.unitedlands.dungeons.managers.LootChestManager;
 import org.unitedlands.utils.United;
 
+@UnitedListener
 public class PlayerEventListeners implements Listener {
 
     @EventHandler

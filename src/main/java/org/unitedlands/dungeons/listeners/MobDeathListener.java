@@ -8,8 +8,10 @@ import org.bukkit.event.entity.EntityExplodeEvent;
 import org.bukkit.event.entity.ExplosionPrimeEvent;
 import org.bukkit.event.entity.CreatureSpawnEvent.SpawnReason;
 import org.jetbrains.annotations.NotNull;
+import org.unitedlands.annotations.UnitedListener;
 import org.unitedlands.dungeons.managers.MobManager;
 
+@UnitedListener
 public class MobDeathListener implements Listener {
 
     @EventHandler

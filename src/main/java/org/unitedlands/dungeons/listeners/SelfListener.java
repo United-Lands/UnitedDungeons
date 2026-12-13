@@ -7,6 +7,7 @@ import org.bukkit.Location;
 import org.bukkit.Sound;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
+import org.unitedlands.annotations.UnitedListener;
 import org.unitedlands.dungeons.events.DungeonCompleteEvent;
 import org.unitedlands.dungeons.events.DungeonOpenEvent;
 import org.unitedlands.dungeons.events.HighscoreEvent;
@@ -20,6 +21,7 @@ import net.kyori.adventure.text.format.NamedTextColor;
 import net.kyori.adventure.title.Title;
 import net.kyori.adventure.title.Title.Times;
 
+@UnitedListener
 public class SelfListener implements Listener {
 
     @EventHandler
