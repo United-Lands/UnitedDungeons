@@ -3,6 +3,7 @@ package org.unitedlands.dungeons.commands.admin.dungeon.handlers;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import java.util.Objects;
 
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
@@ -127,6 +128,11 @@ public class CmdDungeonAdminDungeonSet implements UnitedCommandExecutor {
     }
 
     private void handleSetLocation(Player player, Dungeon dungeon) {
+
+        if (!Objects.equals(dungeon.getLocation().getWorld(), player.getWorld())) {
+            United.messenger().send(player, "admin.dungeon.set.other-world");
+            return;
+        }
 
         var oldLocation = dungeon.getLocation().clone();
         var newLocation = player.getLocation().getBlock().getLocation().add(0.5, 0.5, 0.5);

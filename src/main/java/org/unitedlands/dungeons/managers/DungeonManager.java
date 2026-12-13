@@ -113,6 +113,15 @@ public class DungeonManager {
         return null;
     }
 
+    public Dungeon getPartyDungeon(Player player) {
+        for (var dungeon : dungeons.values()) {
+            var session = dungeon.getSession();
+            if (session.isLocked() && session.isPlayerLocked(player))
+                return dungeon;
+        }
+        return null;
+    }
+
     // #endregion
 
     public void addDungeon(Dungeon dungeon) {

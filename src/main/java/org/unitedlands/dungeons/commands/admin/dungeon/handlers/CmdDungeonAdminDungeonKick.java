@@ -6,7 +6,6 @@ import java.util.stream.Collectors;
 
 import org.bukkit.Bukkit;
 import org.bukkit.command.CommandSender;
-import org.bukkit.entity.Player;
 import org.unitedlands.annotations.UnitedSubCommand;
 import org.unitedlands.dungeons.commands.admin.dungeon.CmdDungeonAdminDungeon;
 import org.unitedlands.dungeons.managers.DungeonManager;
@@ -36,25 +35,14 @@ public class CmdDungeonAdminDungeonKick implements UnitedCommandExecutor {
             return;
         }
 
-        Player player = (Player) sender;
-        var dungeon = DungeonManager.instance().getClosestDungeon(player.getLocation());
-        if (dungeon == null) {
-            United.messenger().send(sender, "general-errors.no-dungeon-nearby");
-            return;
-        }
-
-        if (!dungeon.getSession().isLocked()) {
-            United.messenger().send(sender, "general-errors.dungeon-not-locked");
-            return;
-        }
-
         var playerToKick = Bukkit.getPlayer(args[0]);
         if (playerToKick == null) {
             United.messenger().send(sender, "general-errors.player-not-found");
             return;
         }
 
-        if (!dungeon.getSession().isPlayerLocked(playerToKick)) {
+        var dungeon = DungeonManager.instance().getPartyDungeon(playerToKick);
+        if (dungeon == null) {
             United.messenger().send(sender, "general-errors.player-not-in-party");
             return;
         }

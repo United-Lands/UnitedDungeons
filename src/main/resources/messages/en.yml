@@ -22,6 +22,7 @@ admin:
       in-room: <error>This command can only be used outside of a dungeon room.</error>
       invalid-name: "<error>'{1}' can't be used as a dungeon name.</error>"
       name-taken: <error>A dungeon with the same name already exists.</error>
+      other-world: <error>A dungeon can't be moved to a different world. Stand in the dungeon's current world to set its location.</error>
     start:
       no-rooms: <error>You can't start a dungeon that doesn't have any rooms.</error>
       no-warp: <error>You can't start a dungeon that doesn't have a warp location. Set one with /uda dungeon set warp.</error>
