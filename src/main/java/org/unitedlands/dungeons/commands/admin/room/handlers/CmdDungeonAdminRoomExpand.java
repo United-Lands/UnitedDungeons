@@ -8,7 +8,6 @@ import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
 import org.unitedlands.annotations.UnitedSubCommand;
 import org.unitedlands.dungeons.classes.Dungeon;
-import org.unitedlands.dungeons.classes.Room;
 import org.unitedlands.dungeons.commands.admin.room.CmdDungeonAdminRoom;
 import org.unitedlands.dungeons.managers.DungeonManager;
 import org.unitedlands.dungeons.utils.DungeonEditor;
@@ -53,6 +52,11 @@ public class CmdDungeonAdminRoomExpand implements UnitedCommandExecutor {
         }
 
         var axis = args[0];
+        if (!DungeonEditor.isValidAxis(axis)) {
+            United.messenger().send(sender, "general-errors.invalid-axis", axis);
+            return;
+        }
+
         Long value = 0L;
 
         try {
@@ -63,23 +67,19 @@ public class CmdDungeonAdminRoomExpand implements UnitedCommandExecutor {
         }
 
         var bbox = room.getBoundingBox();
-        var newWidth = bbox.getWidthX() + (value * 2);
-        var newLength = bbox.getWidthZ() + (value * 2);
-        var newHeight = bbox.getHeight() + (value * 2);
+        var newSize = switch (axis) {
+            case "x" -> bbox.getWidthX();
+            case "y" -> bbox.getHeight();
+            default -> bbox.getWidthZ();
+        } + (value * 2);
 
-        if (newWidth < 2 || newLength < 2 || newHeight < 2) {
+        if (newSize < 2) {
             United.messenger().send(sender, "admin.room.expand.too-small");
             return;
         }
 
-        for (Room otherRoom : dungeon.getRooms()) {
-            if (room.equals(otherRoom))
-                continue;
-
-            if (bbox.overlaps(otherRoom.getBoundingBox())) {
-                United.messenger().send(sender, "admin.room.overlap");
-            }
-        }
+        if (DungeonEditor.overlapsOtherRoom(dungeon, room, DungeonEditor.getExpandedBox(room, axis, value)))
+            United.messenger().send(sender, "admin.room.overlap");
 
         DungeonEditor.expandRoom(room, axis, value);
 

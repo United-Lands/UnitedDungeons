@@ -8,6 +8,7 @@ import org.bukkit.entity.Player;
 import org.unitedlands.annotations.UnitedSubCommand;
 import org.unitedlands.dungeons.classes.Dungeon;
 import org.unitedlands.dungeons.commands.admin.dungeon.CmdDungeonAdminDungeon;
+import org.unitedlands.dungeons.managers.DungeonController;
 import org.unitedlands.dungeons.managers.DungeonManager;
 import org.unitedlands.registrars.command.UnitedCommandExecutor;
 import org.unitedlands.utils.United;
@@ -38,6 +39,7 @@ public class CmdDungeonAdminDungeonDelete implements UnitedCommandExecutor {
             return;
         }
         
+        DungeonController.instance().teardown(dungeon);
         DungeonManager.instance().removeDungeon(dungeon);
         DungeonManager.instance().deleteDungeonFile(dungeon, success -> United.messenger().send(sender,
                 success ? "admin.dungeon.delete.success" : "admin.dungeon.delete.error"));

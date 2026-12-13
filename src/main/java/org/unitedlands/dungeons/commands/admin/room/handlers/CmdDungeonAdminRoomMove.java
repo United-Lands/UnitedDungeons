@@ -8,7 +8,6 @@ import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
 import org.unitedlands.annotations.UnitedSubCommand;
 import org.unitedlands.dungeons.classes.Dungeon;
-import org.unitedlands.dungeons.classes.Room;
 import org.unitedlands.dungeons.commands.admin.room.CmdDungeonAdminRoom;
 import org.unitedlands.dungeons.managers.DungeonManager;
 import org.unitedlands.dungeons.utils.DungeonEditor;
@@ -53,6 +52,11 @@ public class CmdDungeonAdminRoomMove implements UnitedCommandExecutor {
         }
 
         var axis = args[0];
+        if (!DungeonEditor.isValidAxis(axis)) {
+            United.messenger().send(sender, "general-errors.invalid-axis", axis);
+            return;
+        }
+
         Long distance = 0L;
 
         try {
@@ -62,14 +66,8 @@ public class CmdDungeonAdminRoomMove implements UnitedCommandExecutor {
             return;
         }
 
-        for (Room otherRoom : dungeon.getRooms()) {
-            if (room.equals(otherRoom))
-                continue;
-
-            if (room.getBoundingBox().overlaps(otherRoom.getBoundingBox())) {
-                United.messenger().send(sender, "admin.room.overlap");
-            }
-        }
+        if (DungeonEditor.overlapsOtherRoom(dungeon, room, DungeonEditor.getMovedBox(room, axis, distance)))
+            United.messenger().send(sender, "admin.room.overlap");
 
         DungeonEditor.moveRoom(room, axis, distance);
 

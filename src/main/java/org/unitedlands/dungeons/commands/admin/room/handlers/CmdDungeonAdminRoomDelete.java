@@ -9,6 +9,7 @@ import org.unitedlands.annotations.UnitedSubCommand;
 import org.unitedlands.dungeons.classes.Dungeon;
 import org.unitedlands.dungeons.commands.admin.room.CmdDungeonAdminRoom;
 import org.unitedlands.dungeons.managers.DungeonManager;
+import org.unitedlands.dungeons.utils.DungeonEditor;
 import org.unitedlands.registrars.command.UnitedCommandExecutor;
 import org.unitedlands.utils.United;
 
@@ -40,6 +41,7 @@ public class CmdDungeonAdminRoomDelete implements UnitedCommandExecutor {
             return;
         }
 
+        DungeonEditor.clearRoom(room);
         dungeon.removeRoom(room);
 
         DungeonManager.instance().saveDungeon(dungeon, sender);

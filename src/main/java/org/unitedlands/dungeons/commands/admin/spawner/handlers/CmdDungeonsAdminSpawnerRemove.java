@@ -10,6 +10,7 @@ import org.unitedlands.dungeons.classes.Dungeon;
 import org.unitedlands.dungeons.classes.Spawner;
 import org.unitedlands.dungeons.commands.admin.spawner.CmdDungeonsAdminSpawner;
 import org.unitedlands.dungeons.managers.DungeonManager;
+import org.unitedlands.dungeons.utils.DungeonEditor;
 import org.unitedlands.registrars.command.UnitedCommandExecutor;
 import org.unitedlands.utils.United;
 
@@ -52,7 +53,7 @@ public class CmdDungeonsAdminSpawnerRemove implements UnitedCommandExecutor {
             return;
         }
 
-        room.removeSpawner(spawner);
+        DungeonEditor.removeSpawner(room, spawner);
 
         DungeonManager.instance().saveDungeon(dungeon, sender);
     }

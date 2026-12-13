@@ -15,7 +15,7 @@ import org.unitedlands.utils.United;
 
 @UnitedSubCommand (
     parent = CmdDungeonAdminRoom.class,
-    name = "set",
+    name = "state",
     usage = "/uda room state <state>"
 )
 public class CmdDungeonAdminRoomState implements UnitedCommandExecutor {

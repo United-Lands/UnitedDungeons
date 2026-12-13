@@ -79,6 +79,7 @@ general-errors:
   chest-not-found: <error>There is no chest at this location.</error>
   dungeon-not-found: <error>There is no dungeon with that name.</error>
   dungeon-not-locked: <error>This dungeon isn't locked.</error>
+  invalid-axis: "<error>Invalid axis '{1}'. Use x, y or z.</error>"
   invalid-property-value: "<error>Invalid value '{1}' for property {2}.</error>"
   no-dungeon-nearby: <error>You are not close to a dungeon.</error>
   no-edit-session: <error>No edit session found. Use "/uda dungeon edit <dungeon_name>" to start editing a dungeon.</error>

@@ -30,6 +30,7 @@ import org.unitedlands.dungeons.events.PlayerEnterDungeonEvent;
 import org.unitedlands.dungeons.events.PlayerEnterRoomEvent;
 import org.unitedlands.dungeons.events.PlayerExitDungeonEvent;
 import org.unitedlands.dungeons.events.PlayerExitRoomEvent;
+import org.unitedlands.dungeons.utils.DungeonEditor;
 import org.unitedlands.utils.United;
 
 public class DungeonController {
@@ -535,6 +536,30 @@ public class DungeonController {
             United.messenger().send(player, "dungeon.reset-teleport");
         }
         session.setPlayersInDungeon(new ArrayList<>());
+    }
+
+    public void teardown(Dungeon dungeon) {
+
+        var session = dungeon.getSession();
+
+        resetLock(dungeon);
+
+        for (Room room : dungeon.getRooms()) {
+            DungeonEditor.clearRoom(room);
+        }
+
+        var warpLocation = dungeon.getWarpLocation();
+        if (warpLocation != null) {
+            for (var player : session.getPlayersInDungeon()) {
+                if (player.hasPermission("united.dungeons.admin"))
+                    continue;
+                player.teleport(warpLocation);
+                United.messenger().send(player, "dungeon.reset-teleport");
+            }
+        }
+        session.setPlayersInDungeon(new ArrayList<>());
+
+        United.logger().info("Dungeon " + dungeon.getName() + " torn down");
     }
 
     private void autoReset(Dungeon dungeon) {

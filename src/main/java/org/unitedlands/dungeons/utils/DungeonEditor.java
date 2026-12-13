@@ -8,36 +8,71 @@ import org.bukkit.util.BoundingBox;
 import org.bukkit.util.Vector;
 import org.jetbrains.annotations.NotNull;
 import org.unitedlands.dungeons.classes.Barrier;
+import org.unitedlands.dungeons.classes.Dungeon;
 import org.unitedlands.dungeons.classes.LockChest;
 import org.unitedlands.dungeons.classes.LootChest;
 import org.unitedlands.dungeons.classes.Room;
 import org.unitedlands.dungeons.classes.Spawner;
 import org.unitedlands.dungeons.classes.SupplyChest;
 import org.unitedlands.dungeons.managers.LootChestManager;
+import org.unitedlands.dungeons.managers.MobManager;
 
 public class DungeonEditor {
 
-    public static void moveRoom(@NotNull Room room, @NotNull String axis, @NotNull Long distance) {
-        Vector shiftVector = switch (axis) {
-            case "x" -> new Vector(distance, 0, 0);
-            case "y" -> new Vector(0, distance, 0);
-            case "z" -> new Vector(0, 0, distance);
+    public static boolean isValidAxis(String axis) {
+        return "x".equals(axis) || "y".equals(axis) || "z".equals(axis);
+    }
+
+    public static Vector getAxisVector(@NotNull String axis, double value) {
+        return switch (axis) {
+            case "x" -> new Vector(value, 0, 0);
+            case "y" -> new Vector(0, value, 0);
+            case "z" -> new Vector(0, 0, value);
             default -> new Vector(0, 0, 0);
         };
-        shiftRoom(room, shiftVector);
+    }
+
+    public static BoundingBox getMovedBox(@NotNull Room room, @NotNull String axis, @NotNull Long distance) {
+        return room.getBoundingBox().clone().shift(getAxisVector(axis, distance));
+    }
+
+    public static BoundingBox getExpandedBox(@NotNull Room room, @NotNull String axis, @NotNull Long value) {
+        return room.getBoundingBox().clone().expand(getAxisVector(axis, value));
+    }
+
+    public static boolean overlapsOtherRoom(@NotNull Dungeon dungeon, @NotNull Room room, @NotNull BoundingBox bbox) {
+        for (Room otherRoom : dungeon.getRooms()) {
+            if (room.equals(otherRoom))
+                continue;
+            if (bbox.overlaps(otherRoom.getBoundingBox()))
+                return true;
+        }
+        return false;
+    }
+
+    public static void moveRoom(@NotNull Room room, @NotNull String axis, @NotNull Long distance) {
+        shiftRoom(room, getAxisVector(axis, distance));
     }
 
     public static void shiftRoom(@NotNull Room room, @NotNull Location shift) {
         shiftRoom(room, new Vector(shift.getX(), shift.getY(), shift.getZ()));
     }
 
+    public static void clearRoom(@NotNull Room room) {
+        room.edit();
+        for (Spawner spawner : room.getSpawners())
+            MobManager.instance().removeAllSpawnerMobs(spawner);
+        for (LootChest chest : room.getLootChests())
+            LootChestManager.instance().unregisterLootChest(chest);
+    }
+
+    public static void removeSpawner(@NotNull Room room, @NotNull Spawner spawner) {
+        MobManager.instance().removeAllSpawnerMobs(spawner);
+        room.removeSpawner(spawner);
+    }
+
     public static void expandRoom(@NotNull Room room, @NotNull String axis, @NotNull Long value) {
-        var bbox = room.getBoundingBox().clone();
-        switch (axis) {
-            case "x" -> bbox.expand(value, 0, 0);
-            case "y" -> bbox.expand(0, value, 0);
-            case "z" -> bbox.expand(0, 0, value);
-        }
+        var bbox = getExpandedBox(room, axis, value);
 
         Set<Spawner> spawnersToRemove = new HashSet<>();
         for (Spawner spawner : room.getSpawners()) {
@@ -45,7 +80,7 @@ public class DungeonEditor {
                 spawnersToRemove.add(spawner);
         }
         for (var spawner : spawnersToRemove)
-            room.removeSpawner(spawner);
+            removeSpawner(room, spawner);
 
         Set<LootChest> lootChestsToRemove = new HashSet<>();
         for (LootChest chest : room.getLootChests()) {
