@@ -184,7 +184,7 @@ public class Dungeon {
                     continue;
                 if (!lockedPlayersInDungeon.contains(player)) {
                     player.teleport(this.warpLocation, TeleportCause.SPECTATE);
-                    United.messenger().send(player, "dungeon-status-locked",
+                    United.messenger().send(player, "dungeon.status.locked",
                             United.formatter().formatDuration(this.getRemainingLockTime()));
                 }
             }
@@ -195,7 +195,7 @@ public class Dungeon {
                     continue;
                 if (playersInPullout == null || !playersInPullout.contains(player)) {
                     player.teleport(this.warpLocation, TeleportCause.SPECTATE);
-                    United.messenger().send(player, "dungeon-status-cooldown",
+                    United.messenger().send(player, "dungeon.status.cooldown",
                             United.formatter().formatDuration(this.getRemainingCooldown()));
                 }
             }
@@ -214,7 +214,7 @@ public class Dungeon {
                             if (player.hasPermission("united.dungeons.admin"))
                                 continue;
                             player.teleport(this.warpLocation, TeleportCause.SPECTATE);
-                            United.messenger().send(player, "dungeon-room-forbidden");
+                            United.messenger().send(player, "dungeon.room.forbidden");
                             United.logger().error("ERR-ROOM-FORBIDDEN: Player " + player.getName() + " has entered room "
                                     + room.getName() + " in dungeon " + this.getName() + " in an unintended way.");
                         }
@@ -369,7 +369,7 @@ public class Dungeon {
             if (!isPlayerOnLockCooldown(player.getUniqueId())) {
                 validPlayersForLocking.add(player);
             } else {
-                United.messenger().send(player, "error-player-still-on-lock-cooldown",
+                United.messenger().send(player, "dungeon.party.still-on-lock-cooldown",
                         United.formatter().formatDuration(getPlayerRemainingLockCooldown(player.getUniqueId())));
             }
         }
@@ -386,7 +386,7 @@ public class Dungeon {
             playerLockCooldowns.add(new PlayerLockCooldown(System.currentTimeMillis(), player.getUniqueId()));
 
         }
-        United.messenger().send(lockedPlayersInDungeon, "dungeon-status-lock",
+        United.messenger().send(lockedPlayersInDungeon, "dungeon.status.lock",
                 United.formatter().formatDuration(this.getRemainingLockTime()));
 
         DungeonManager.instance().saveDungeon(this);
@@ -428,7 +428,7 @@ public class Dungeon {
         if (!lockedPlayersInDungeon.contains(player))
             lockedPlayersInDungeon.add(player);
 
-        United.messenger().send(player, "invitation-received",
+        United.messenger().send(player, "dungeon.party.invitation-received",
                 this.getCleanName());
 
     }
@@ -462,7 +462,7 @@ public class Dungeon {
 
         if (System.currentTimeMillis() - lockStartTime >= this.lockTime * 1000) {
 
-            United.messenger().send(lockedPlayersInDungeon, "dungeon-status-lock-expired",
+            United.messenger().send(lockedPlayersInDungeon, "dungeon.status.lock-expired",
                     this.getCleanName());
 
             lockedPlayersInDungeon = new ArrayList<>();
@@ -566,7 +566,7 @@ public class Dungeon {
                 if (player.hasPermission("united.dungeons.admin"))
                     continue;
                 player.teleport(this.warpLocation);
-                United.messenger().send(player, "dungeon-reset-teleport");
+                United.messenger().send(player, "dungeon.reset-teleport");
             }
         }
         playersInDungeon = new ArrayList<>();

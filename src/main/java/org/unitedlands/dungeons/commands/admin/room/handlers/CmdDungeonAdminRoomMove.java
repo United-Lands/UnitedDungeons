@@ -41,13 +41,13 @@ public class CmdDungeonAdminRoomMove implements UnitedCommandExecutor {
         Player player = (Player) sender;
         Dungeon dungeon = DungeonManager.instance().getEditSessionForPlayr(player.getUniqueId());
         if (dungeon == null) {
-            United.messenger().send(sender, "error-no-edit-session");
+            United.messenger().send(sender, "general-errors.no-edit-session");
             return;
         }
 
         var room = DungeonManager.instance().getRoomAtLocation(dungeon, player.getLocation());
         if (room == null) {
-            United.messenger().send(sender, "error-not-in-room");
+            United.messenger().send(sender, "general-errors.not-in-room");
             return;
         }
 
@@ -57,7 +57,7 @@ public class CmdDungeonAdminRoomMove implements UnitedCommandExecutor {
         try {
             distance = Math.round(Double.parseDouble(args[1]));
         } catch (NumberFormatException ex) {
-            United.messenger().send(sender, "error-number-format");
+            United.messenger().send(sender, "general-errors.wrong-number-format");
             return;
         }
 
@@ -66,7 +66,7 @@ public class CmdDungeonAdminRoomMove implements UnitedCommandExecutor {
                 continue;
 
             if (room.getBoundingBox().overlaps(otherRoom.getBoundingBox())) {
-                United.messenger().send(sender, "warning-room-overlap");
+                United.messenger().send(sender, "admin.room.overlap");
             }
         }
 

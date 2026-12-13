@@ -31,41 +31,41 @@ public class CmdDungeonsStart implements UnitedCommandExecutor {
         Player player = (Player) sender;
         var dungeon = DungeonManager.instance().getClosestDungeon(player.getLocation());
         if (dungeon == null) {
-            United.messenger().send(sender, "error-no-dungeon-found");
+            United.messenger().send(sender, "general-errors.no-dungeon-nearby");
             return;
         }
 
         var room = DungeonManager.instance().getRoomAtLocation(dungeon, player.getLocation());
         if (room == null) {
-            United.messenger().send(sender, "error-not-in-room");
+            United.messenger().send(sender, "general-errors.not-in-room");
             return;
         }
 
         if (dungeon.isOnCooldown()) {
-            United.messenger().send(sender, "dungeon-status-lock-cooldown",
+            United.messenger().send(sender, "player.start.on-cooldown",
                     United.formatter().formatDuration(dungeon.getRemainingCooldown()));
             return;
         }
 
         if (dungeon.isLocked()) {
-            United.messenger().send(sender, "dungeon-status-locked",
+            United.messenger().send(sender, "dungeon.status.locked",
                     United.formatter().formatDuration(dungeon.getRemainingLockTime()));
             return;
         }
 
         if (!dungeon.isLockable()) {
-            United.messenger().send(sender, "dungeon-status-not-lockable");
+            United.messenger().send(sender, "player.start.not-lockable");
             return;
         }
 
         if (!room.enableLocking()) {
-            United.messenger().send(sender, "dungeon-room-not-lockable");
+            United.messenger().send(sender, "player.start.room-not-lockable");
             return;
         }
 
         if (dungeon.isPlayerOnLockCooldown(player.getUniqueId())) {
 
-            United.messenger().send(sender, "error-leader-still-on-lock-cooldown",
+            United.messenger().send(sender, "player.start.leader-on-cooldown",
                             United.formatter().formatDuration(dungeon.getPlayerRemainingLockCooldown(player.getUniqueId())));
             return;
         }
@@ -73,7 +73,7 @@ public class CmdDungeonsStart implements UnitedCommandExecutor {
         for (Room r : dungeon.getRooms()) {
             if (r.mustBeCompleted()) {
                 if (r.isComplete()) {
-                    United.messenger().send(sender, "error-dungeon-partly-solved");
+                    United.messenger().send(sender, "player.start.partly-solved");
                     return;
                 }
             }

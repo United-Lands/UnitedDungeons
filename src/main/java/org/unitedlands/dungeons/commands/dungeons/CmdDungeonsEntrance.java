@@ -18,6 +18,7 @@ import org.unitedlands.utils.United;
 @UnitedSubCommand (
     parent = CmdDungeons.class,
     name = "entrance",
+    usage = "/ud entrance",
     playerOnly = true
 )
 public class CmdDungeonsEntrance implements UnitedCommandExecutor {
@@ -31,24 +32,24 @@ public class CmdDungeonsEntrance implements UnitedCommandExecutor {
     public void handleCommand(CommandSender sender, String[] args) {
 
         if (args.length != 0) {
-            United.messenger().send(sender, "info-chest-remove");
+            sendUsage(sender);
             return;
         }
 
         Player player = (Player) sender;
         var dungeon = DungeonManager.instance().getClosestDungeon(player.getLocation());
         if (dungeon == null) {
-            United.messenger().send(sender, "error-no-dungeon-found");
+            United.messenger().send(sender, "general-errors.no-dungeon-nearby");
             return;
         }
 
         var room = DungeonManager.instance().getRoomAtLocation(dungeon, player.getLocation());
         if (room == null) {
-            United.messenger().send(sender, "error-not-in-room");
+            United.messenger().send(sender, "general-errors.not-in-room");
             return;
         }
 
-        United.messenger().send(sender, "teleport");
+        United.messenger().send(sender, "player.entrance.teleport");
 
         new BukkitRunnable() {
             int counter = 0;
@@ -61,11 +62,11 @@ public class CmdDungeonsEntrance implements UnitedCommandExecutor {
                 counter++;
 
                 if (counter <= maxExecutions) {
-                    United.messenger().send(sender, "teleport-countdown", maxExecutions - counter + 1);
+                    United.messenger().send(sender, "player.entrance.countdown", maxExecutions - counter + 1);
                 }
 
                 if (!player.getLocation().getBlock().getLocation().equals(startBlock)) {
-                    United.messenger().send(sender, "teleport-cancel");
+                    United.messenger().send(sender, "player.entrance.cancelled");
                     this.cancel();
                 }
 

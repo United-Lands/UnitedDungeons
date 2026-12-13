@@ -37,17 +37,17 @@ public class CmdDungeonAdminDungeonStop implements UnitedCommandExecutor {
         if (args.length == 0) {
             dungeon = DungeonManager.instance().getEditSessionForPlayr(player.getUniqueId());
             if (dungeon == null) {
-                United.messenger().send(sender, "error-no-edit-session");
+                United.messenger().send(sender, "general-errors.no-edit-session");
                 return;
             }
         } else if (args.length == 1) {
             dungeon = DungeonManager.instance().getDungeon(args[0]);
             if (dungeon == null) {
-                United.messenger().send(sender, "error-no-dungeon-found-by-name");
+                United.messenger().send(sender, "general-errors.dungeon-not-found");
                 return;
             }
         } else {
-            United.messenger().send(sender, "info-dungeon-stop");
+            sendUsage(sender);
             return;
         }
 
@@ -60,7 +60,7 @@ public class CmdDungeonAdminDungeonStop implements UnitedCommandExecutor {
         dungeon.setActive(false);
         dungeon.reset();
 
-        United.messenger().send(sender, "dungeon-stopped");
+        United.messenger().send(sender, "admin.dungeon.stop.success");
 
         DungeonManager.instance().saveDungeon(dungeon, sender);
 

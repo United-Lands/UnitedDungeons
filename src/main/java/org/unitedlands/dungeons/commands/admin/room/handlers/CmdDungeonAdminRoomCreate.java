@@ -37,7 +37,7 @@ public class CmdDungeonAdminRoomCreate implements UnitedCommandExecutor {
         Player player = (Player) sender;
         Dungeon dungeon = DungeonManager.instance().getEditSessionForPlayr(player.getUniqueId());
         if (dungeon == null) {
-            United.messenger().send(sender, "error-no-edit-session");
+            United.messenger().send(sender, "general-errors.no-edit-session");
             return;
         }
 
@@ -60,7 +60,7 @@ public class CmdDungeonAdminRoomCreate implements UnitedCommandExecutor {
 
         for (Room otherRoom : dungeon.getRooms()) {
             if (otherRoom.getBoundingBox().overlaps(newRoom.getBoundingBox())) {
-                United.messenger().send(sender, "warning-room-overlap");
+                United.messenger().send(sender, "admin.room.overlap");
             }
         }
 

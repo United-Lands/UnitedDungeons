@@ -30,22 +30,22 @@ public class CmdDungeonsLeave implements UnitedCommandExecutor {
         Player player = (Player) sender;
         var dungeon = DungeonManager.instance().getClosestDungeon(player.getLocation());
         if (dungeon == null) {
-            United.messenger().send(sender, "error-no-dungeon-found");
+            United.messenger().send(sender, "general-errors.no-dungeon-nearby");
             return;
         }
 
         if (!dungeon.isLocked()) {
-            United.messenger().send(sender, "error-dungeon-not-locked");
+            United.messenger().send(sender, "general-errors.dungeon-not-locked");
             return;
         }
 
         if (!dungeon.isPlayerLockedInDungeon(player)) {
-            United.messenger().send(sender, "error-not-in-party");
+            United.messenger().send(sender, "general-errors.not-in-party");
             return;
         }
 
         dungeon.removeLockedPlayer(player);
-        United.messenger().send(sender, "player-left");
+        United.messenger().send(sender, "player.leave.success");
 
     }
 

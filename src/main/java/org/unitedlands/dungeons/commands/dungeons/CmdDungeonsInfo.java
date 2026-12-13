@@ -40,19 +40,19 @@ public class CmdDungeonsInfo implements UnitedCommandExecutor {
         
         var dungeon = DungeonManager.instance().getDungeon(args[0]);
         if (dungeon == null) {
-            United.messenger().send(sender, "error-no-dungeon-found-by-name");
+            United.messenger().send(sender, "general-errors.dungeon-not-found");
             return;
         }
 
         String status = "";
         if (dungeon.isOnCooldown()) {
-            status = "<yellow>On Cooldown</yellow> <gray>(" + United.formatter().formatDuration(dungeon.getRemainingCooldown()) + " remaining)</gray>";
+            status = United.messenger().get(sender, "dungeon.state.on-cooldown", United.formatter().formatDuration(dungeon.getRemainingCooldown()));
         } else if (dungeon.isLocked()) {
-            status = "<dark_red>Locked by dungeon party</dark_red> <gray>(" + United.formatter().formatDuration(dungeon.getRemainingLockTime()) + " remaining)</gray>";
+            status = United.messenger().get(sender, "dungeon.state.locked", United.formatter().formatDuration(dungeon.getRemainingLockTime()));
         } else if (!dungeon.isActive()) {
-            status = "<red>Closed</red>";
+            status = United.messenger().get(sender, "dungeon.state.closed");
         } else {
-            status = "<dark_green>Open</dark_green>";
+            status = United.messenger().get(sender, "dungeon.state.open");
         }
 
         String players = "-";
@@ -63,7 +63,7 @@ public class CmdDungeonsInfo implements UnitedCommandExecutor {
 
         // TODO: replace with Info screen?
 
-        United.messenger().sendFramed(sender, "dungeon-info",
+        United.messenger().sendFramed(sender, "player.info",
                 dungeon.getCleanName(), dungeon.getDescription(), status, players);
     }
 

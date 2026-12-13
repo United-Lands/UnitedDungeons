@@ -37,7 +37,7 @@ public class CmdDungeonAdminDungeonCreate implements UnitedCommandExecutor {
         var name = args[0].trim();
         var existingDungeon = DungeonManager.instance().getDungeon(name);
         if (existingDungeon != null) {
-            United.messenger().send(sender, "error-dungeon-with-same-name");
+            United.messenger().send(sender, "admin.dungeon.create.name-taken");
             return;
         }
 

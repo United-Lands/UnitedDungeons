@@ -44,7 +44,7 @@ public class CmdDungeonAdminDungeonSet implements UnitedCommandExecutor {
         Player player = (Player) sender;
         Dungeon dungeon = DungeonManager.instance().getEditSessionForPlayr(player.getUniqueId());
         if (dungeon == null) {
-            United.messenger().send(sender, "error-no-edit-session");
+            United.messenger().send(sender, "general-errors.no-edit-session");
             return;
         }
 
@@ -74,7 +74,7 @@ public class CmdDungeonAdminDungeonSet implements UnitedCommandExecutor {
 
         var room = DungeonManager.instance().getRoomAtLocation(dungeon, player.getLocation());
         if (room != null) {
-            United.messenger().send(player, "error-in-room");
+            United.messenger().send(player, "admin.dungeon.set.in-room");
             return;
         }
 

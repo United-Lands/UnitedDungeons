@@ -41,13 +41,13 @@ public class CmdDungeonAdminRoomExpand implements UnitedCommandExecutor {
         Player player = (Player) sender;
         Dungeon dungeon = DungeonManager.instance().getEditSessionForPlayr(player.getUniqueId());
         if (dungeon == null) {
-            United.messenger().send(sender, "error-no-edit-session");
+            United.messenger().send(sender, "general-errors.no-edit-session");
             return;
         }
 
         var room = DungeonManager.instance().getRoomAtLocation(dungeon, player.getLocation());
         if (room == null) {
-            United.messenger().send(sender, "error-not-in-room");
+            United.messenger().send(sender, "general-errors.not-in-room");
             return;
         }
 
@@ -57,7 +57,7 @@ public class CmdDungeonAdminRoomExpand implements UnitedCommandExecutor {
         try {
             value = Math.round(Double.parseDouble(args[1]));
         } catch (NumberFormatException ex) {
-            United.messenger().send(sender, "error-number-format");
+            United.messenger().send(sender, "general-errors.wrong-number-format");
             return;
         }
 
@@ -67,7 +67,7 @@ public class CmdDungeonAdminRoomExpand implements UnitedCommandExecutor {
         var newHeight = bbox.getHeight() + (value * 2);
 
         if (newWidth < 2 || newLength < 2 || newHeight < 2) {
-            United.messenger().send(sender, "error-room-too-small");
+            United.messenger().send(sender, "admin.room.expand.too-small");
             return;
         }
 
@@ -76,7 +76,7 @@ public class CmdDungeonAdminRoomExpand implements UnitedCommandExecutor {
                 continue;
 
             if (bbox.overlaps(otherRoom.getBoundingBox())) {
-                United.messenger().send(sender, "warning-room-overlap");
+                United.messenger().send(sender, "admin.room.overlap");
             }
         }
 

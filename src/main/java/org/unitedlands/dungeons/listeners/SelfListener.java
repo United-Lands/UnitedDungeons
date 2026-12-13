@@ -55,10 +55,10 @@ public class SelfListener implements Listener {
         }
 
         if (dungeon.isActive() && !dungeon.isOnCooldown() && !dungeon.isLocked() && room.enableLocking()) {
-            United.messenger().send(player, "dungeon-room-lockable");
+            United.messenger().send(player, "dungeon.room.lockable");
 
         } else if (dungeon.requireLock() && !dungeon.isLocked()) {
-            United.messenger().send(player, "dungeon-requires-locking");
+            United.messenger().send(player, "dungeon.requires-locking");
         }
     }
 
@@ -77,13 +77,13 @@ public class SelfListener implements Listener {
         var dungeon = event.getDungeon();
 
         if (dungeon.isPublic()) {
-            broadcastFramed("dungeon-event-completed",
+            broadcastFramed("general-broadcasts.dungeon-completed",
                     dungeon.getCleanName(),
                     United.formatter().formatDuration(dungeon.getRemainingCooldown()));
         }
 
         United.messenger().send(dungeon.getPlayersInPullout(),
-                "dungeon-complete-countdown",
+                "dungeon.complete-countdown",
                 United.formatter().formatDuration(dungeon.getPulloutTime() * 1000));
     }
 
@@ -91,7 +91,7 @@ public class SelfListener implements Listener {
     public void onDungeonOpen(DungeonOpenEvent event) {
         var dungeon = event.getDungeon();
         if (dungeon.isPublic()) {
-            broadcastFramed("dungeon-event-open",
+            broadcastFramed("general-broadcasts.dungeon-opened",
                     dungeon.getCleanName(),
                     dungeon.getDescription());
         }
@@ -110,7 +110,7 @@ public class SelfListener implements Listener {
         var placement = event.getPlacement();
 
         United.messenger().send(dungeon.getPlayersInDungeon(),
-                "new-highscore",
+                "dungeon.new-highscore",
                 United.formatter().formatDuration(highscore.getTime()), placement);
 
     }

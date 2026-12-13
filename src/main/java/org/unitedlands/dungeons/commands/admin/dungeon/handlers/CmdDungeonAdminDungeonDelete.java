@@ -36,7 +36,7 @@ public class CmdDungeonAdminDungeonDelete implements UnitedCommandExecutor {
         Player player = (Player) sender;
         Dungeon dungeon = DungeonManager.instance().getEditSessionForPlayr(player.getUniqueId());
         if (dungeon == null) {
-            United.messenger().send(sender, "error-no-edit-session");
+            United.messenger().send(sender, "general-errors.no-edit-session");
             return;
         }
         
@@ -52,10 +52,10 @@ public class CmdDungeonAdminDungeonDelete implements UnitedCommandExecutor {
         try {
             file.delete();
             DungeonManager.instance().removeDungeon(dungeon);
-            United.messenger().send(sender, "file-delete-success");
+            United.messenger().send(sender, "admin.dungeon.delete.success");
         } catch (Exception ex) {
             United.logger().error(ex.getMessage());
-            United.messenger().send(sender, "file-delete-error");
+            United.messenger().send(sender, "admin.dungeon.delete.error");
         }
 
     }

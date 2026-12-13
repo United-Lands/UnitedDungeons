@@ -1,170 +1,140 @@
-# Plugin prefix before every system message.
-reload: "<dark_green>Plugin reloaded."
-teleport: "Teleporting in 3 seconds. Move to cancel."
-teleport-cancel: "Teleportation cancelled."
-teleport-countdown: "{1}..."
-visualisation-on: "Dungeon visualisation switched on."
-visualisation-off: "Dungeon visualisation switched off."
-no-permission: "<red>You don't have permission to use this command."
+admin:
+  barrier:
+    not-found: <error>There is no barrier at this location.</error>
+  dungeon:
+    clearhighscores:
+      success: <success>Highscores have been cleared.</success>
+    create:
+      name-taken: <error>A dungeon with the same name already exists.</error>
+    delete:
+      error: <error>Error while trying to delete dungeon file.</error>
+      success: <success>Dungeon file deleted successfully.</success>
+    edit:
+      success: <success>Now editing dungeon <highlight><bold>{1}</bold></highlight>.</success>
+    kick:
+      success: <success>Player {1} was kicked from the dungeon party.</success>
+    register:
+      cleared: <success>Removed the dungeon registration from {1}.</success>
+      success: <success>Registered dungeon {1} for {2}.</success>
+      unknown-dungeon: <error>Unknown dungeon {1}.</error>
+      unknown-settlement: <error>Unknown settlement {1}.</error>
+    set:
+      in-room: <error>This command can only be used outside of a dungeon room.</error>
+    start:
+      no-rooms: <error>You can't start a dungeon that doesn't have any rooms.</error>
+      no-warp: <error>You can't start a dungeon that doesn't have a warp location. Set one with /uda dungeon set warp.</error>
+      success: <success>Dungeon started.</success>
+    stop:
+      success: <error>Dungeon stopped.</error>
+  room:
+    expand:
+      too-small: <error>The room size is too small.</error>
+    overlap: <warn>This room overlaps an existing room. This may cause issues and should be avoided.</warn>
+  save:
+    error: <error>Error while saving changes.</error>
+    success: <success>All changes saved.</success>
+  spawner:
+    not-found: <error>There is no spawner at this location.</error>
+  togglevisualisation:
+    disabled: <label>Dungeon visualisation switched off.</label>
+    enabled: <label>Dungeon visualisation switched on.</label>
 
-# +---------------------------------------------+ #
-# |           Command Usage Infos               | #
-# +---------------------------------------------+ #
+dungeon:
+  complete-countdown: <label>Congratulations on completing the dungeon. You will be teleported out in <highlight>{1}</highlight>, so get all the loot while you still can!</label>
+  new-highscore: <success>Your party's time of {1} is a Top 5 highscore - you've been placed on rank {2}. Good job! <body>Check "/ud highscores" to see your competition.</body></success>
+  party:
+    invitation-received: <broadcast>You've been added to the dungeon party in <highlight>{1}</highlight>!</broadcast>
+    still-on-lock-cooldown: <error>You can't join this dungeon party because you already joined one recently! ({1} cooldown remaining)</error>
+  requires-locking: <body>This dungeon must be <warn>locked</warn> to become active. Head to the lobby room and use "<em>/ud start</em>" to lock it for your dungeon party.</body>
+  reset-teleport: <label>The dungeon you were in has been reset. You have been teleported back to the entrance.</label>
+  room:
+    forbidden: "<error>ERROR: You've entered a room that should only be accessible after solving a different room. You've been teleported back to the entrance of the dungeon.</error>"
+    lockable: <body>You can use this room to start a <success>dungeon party</success>. Use "/ud start" to lock the dungeon for the current players and compete for the highscore (/ud highscores).</body>
+  state:
+    closed: <error>Closed</error>
+    locked: <highlight>Locked by dungeon party</highlight> <body>({1} remaining)</body>
+    on-cooldown: <warn>On Cooldown</warn> <body>({1} remaining)</body>
+    open: <success>Open</success>
+  spells:
+    elytra-disabled: <error>A spell in this dungeon has disabled your Elytra!</error>
+    enderpearl-disabled: <error>A spell in this dungeon has rendered your Ender pearls useless!</error>
+    windcharge-disabled: <error>A spell in this dungeon has rendered your wind charges useless!</error>
+  status:
+    cooldown: <body>You've been teleported back to the entrance because this dungeon is on <warn>cooldown</warn>. It will open again in {1}.</body>
+    lock: <label>This dungeon is now locked for your <broadcast>dungeon party</broadcast>. No other players can enter in the next {1}, unless you invite them with /ud invite. Good luck, adventurers!</label>
+    lock-expired: <body>Your lock on <highlight>{1}</highlight> has expired. All players can enter again.</body>
+    locked: <body>This dungeon is <error>locked</error> by a party. It will be open again in {1}.</body>
 
-info-barrier-create: "Usage: /uda barrier create"
-info-barrier-info: "Usage: /uda barrier info"
-info-barrier-remove: "Usage: /uda barrier remove"
-info-barrier-set: "Usage: /uda barrier set <property> <value>"
-info-chest-create: "Usage: /uda chest create"
-info-chest-info: "Usage: /uda chest info"
-info-chest-remove: "Usage: /uda chest remove"
-info-chest-set: "Usage: /uda chest set <property> <value>"
-info-dungeon-create: "Usage: /uda dungeon create <new_dungeon_name>"
-info-dungeon-edit: "Usage: /uda dungeon edit <dungeon_name>"
-info-dungeon-delete: "Usage: /uda dungeon delete"
-info-dungeon-info: "Usage: /uda dungeon info"
-info-dungeon-set: "Usage: /uda dungeon set <location|warp|property_name> [property_value]"
-info-dungeon-set-location: "Usage: /uda dungeon set location"
-info-dungeon-set-warp: "Usage: /uda dungeon set warp"
-info-dungeon-set-public: "Usage: /uda dungeon set public <true|false>"
-info-dungeon-start: "Usage: /uda dungeon start [dungeon_name]"
-info-dungeon-stop: "Usage: /uda dungeon stop [dungeon_name]"
-info-dungeon-kick: "Usage: /uda dungeon kick <player_name>"
-info-player-dungeon-list: "Usage: /ud list"
-info-player-dungeon-start: "Usage: /ud start"
-info-player-dungeon-warp: "Usage: /ud warp <dungeon_name>"
-info-player-dungeon-info: "Usage: /ud info <dungeon_name>"
-info-player-invite: "Usage: /ud invite <player_name>"
-info-player-kick: "Usage: /ud kick <player_name>"
-info-player-leave: "Usage: /ud leave"
-info-player-highscores: "Usage: /ud highscores <dungeon_name>"
-info-player-party: "Usage: /ud party"
-info-room-create: "Usage: /uda room create <new_room_name> [<width> <lentgh>]"
-info-room-info: "Usage: /uda room info"
-info-room-set: "Usage: /uda room set <property> <value>"
-info-room-delete: "Usage: /uda room delete"
-info-room-expand: "Usage: /uda room expand <x|y|z> <amount>"
-info-room-move: "Usage: /uda room move <x|y|z> <distance>"
-info-room-state: "Usage: /uda room state <edit|complete|reset>"
-info-spawner-create: "Usage: /uda spawner create"
-info-spawner-info: "Usage: /uda spawner info"
-info-spawner-remove: "Usage: /uda spawner remove"
-info-spawner-set: "Usage: /uda spawner set <property> <value>"
+general-broadcasts:
+  dungeon-completed:
+    title: <label>Dungeon completed!</label>
+    body: <highlight>{1}</highlight> <body>has been completed and is now on cooldown. It will reopen in {2}.</body>
+  dungeon-opened:
+    title: <label>Dungeon opened!</label>
+    body: |-
+      <highlight>{1}</highlight> <dark_gray>has opened and is ready to welcome players.</dark_gray>
+      <body><italic>{2}</italic></body>
 
-# +---------------------------------------------+ #
-# |                 IO Messages                 | #
-# +---------------------------------------------+ #
+general-errors:
+  chest-not-found: <error>There is no chest at this location.</error>
+  dungeon-not-found: <error>There is no dungeon with that name.</error>
+  dungeon-not-locked: <error>This dungeon isn't locked.</error>
+  no-dungeon-nearby: <error>You are not close to a dungeon.</error>
+  no-edit-session: <error>No edit session found. Use "/uda dungeon edit <dungeon_name>" to start editing a dungeon.</error>
+  not-in-dungeon: <error>This command can only be used inside of a dungeon.</error>
+  not-in-party: <error>You're not part of a dungeon party!</error>
+  not-in-room: <error>This command can only be used inside of a dungeon room.</error>
+  not-party-leader: <error>Only the party leader can use this command.</error>
+  player-not-found: <error>Couldn't find an online player by that name.</error>
+  player-not-in-party: <error>Player is not part of a dungeon party.</error>
+  wrong-number-format: <error>Invalid number format.</error>
 
-save-error: "<red>Error while saving changes."
-save-success: "<dark_green>All changes saved."
-file-delete-success: "<dark_green>Dungeon file deleted succesfully."
-file-delete-error: "<red>Error while trying to delete dungeon file."
+info-screens:
+  settlement:
+    header: "<gold> .]|[.</gold>                            <gradient:#757575:#D7D7D7><bold>DUNGEON</gradient>                             <gold>.]|[.</gold>"
+    name: <highlight><bold>{1}</bold></highlight>
+    description: <body>{1}</body>
+    status: "<label><bold>Status:</bold></label> {1}"
 
-# +---------------------------------------------+ #
-# |               Command Errors                | #
-# +---------------------------------------------+ #
+player:
+  entrance:
+    cancelled: <error>Teleportation cancelled.</error>
+    countdown: <label>{1}...</label>
+    teleport: <label>Teleporting in 3 seconds. Move to cancel.</label>
+  highscores:
+    title: <label>Dungeon Highscores</label>
+    body: |-
+      <bold><highlight>{1}</highlight> <label>Top 5:</label></bold>
+      <bold><label>1. {2} </label></bold><body>- {3}</body>
+      <bold><label>2. {4} </label></bold><body>- {5}</body>
+      <bold><label>3. {6} </label></bold><body>- {7}</body>
+      <bold><label>4. {8} </label></bold><body>- {9}</body>
+      <bold><label>5. {10} </label></bold><body>- {11}</body>
+  info:
+    title: <label>Dungeon Info</label>
+    body: |-
+      <highlight>{1}</highlight>
+      <body><italic>{2}</italic></body>
+      <label><bold>Status:</bold></label> {3}
+      <label><bold>Players in dungeon:</bold></label> <body>{4}</body>
+  invite:
+    received: <label>You're now part of the dungeon party in <highlight>{1}</highlight>. Complete the dungeon as fast as possible to get a spot in the Top 5 Highscores! (/ud highscores)</label>
+    success: <broadcast>The player has been added to the dungeon party.</broadcast>
+  kick:
+    cant-kick-yourself: <error>You can't kick yourself.</error>
+    kicked: <warn>You were kicked from the dungeon party.</warn>
+    success: <warn>Player {1} was kicked from the dungeon party.</warn>
+  leave:
+    success: <broadcast>You've left the dungeon party.</broadcast>
+  list:
+    success: "<label><bold>Dungeons:</bold></label> <body>{1}</body>"
+  party:
+    info: "<label><bold>Party Leader:</bold> {1},</label> <highlight><bold>Members:</bold> {2}</highlight>"
+  start:
+    leader-on-cooldown: <error>You can't start this dungeon party because you already joined one recently! ({1} cooldown remaining)</error>
+    not-lockable: <label>This dungeon cannot be locked for dungeon parties.</label>
+    on-cooldown: <body>This can't be locked since it is on <warn>cooldown</warn>. It will open again in {1}.</body>
+    partly-solved: <error>You can't start a dungeon that has already been partly solved.</error>
+    room-not-lockable: <label>You cannot lock the dungeon from this room.</label>
 
-error-no-dungeon-found: "<red>You are not close to a dungeon."
-error-no-dungeon-found-by-name: "<red>There is no dungeon with that name."
-error-not-in-room: "<red>This command can only be used inside of a dungeon room."
-error-not-dungeon: "<red>This command can only be used inside of a dungeon."
-error-in-room: "<red>This command can only be used outside of a dungeon room."
-error-barrier-not-found: "<red>There is no barrier at this location."
-error-chest-not-found: "<red>There is no chest at this location."
-error-max-dungeons: "<red>Maximum allowed dungeons reached, you can't create another one."
-error-dungeon-too-close: "<red>This location is too close to another dungeon."
-error-dungeon-with-same-name: "<red>A dungeon with the same name already exists."
-error-start-no-warp: "<red>You can't start a dungeon that doesn't have a warp location. Set one with /uda dungeon set warp."
-error-public-no-warp: "<red>You can't set a dungeon to public that doesn't have a warp location. Set one with /uda dungeon set warp."
-error-start-no-rooms: "<red>You can't start a dungeon that doesn't have any rooms."
-error-public-no-rooms: "<red>You can't set a dungeon to public that doesn't have any rooms."
-warning-room-overlap: "<yellow>This room overlaps an existing room. This may cause issues and should be avoided.</yellow>"
-error-room-too-large: "<red>The room size is too large."
-error-room-too-small: "<red>The room size is too small."
-error-number-format: "<red>Invalid number format."
-error-spawner-not-found: "<red>There is no spawner at this location."
-error-not-in-party: "<red>You're not part of a dungeon party!"
-error-player-not-in-party: "<red>Player is not part of a dungeon party."
-error-player-not-found: "<red>Couldn't find an online player by that name."
-error-dungeon-not-locked: "<red>This dungeon isn't locked."
-error-player-still-on-lock-cooldown: "<red>You can't join this dungeon party because you already joined one recently! ({1} cooldown remaining)"
-error-leader-still-on-lock-cooldown: "<red>You can't start this dungeon party because you already joined one recently! ({1} cooldown remaining)"
-error-no-edit-session: '<red>No edit session found. Use "/uda dungeon edit <dungeon_name>" to start editing a dungeon.</red>'
-error-dungeon-partly-solved: "<red>You can't start a dungeon that has already been partly solved.</red>"
-error-not-party-leader: "<red>Only the party leader can use this command."
-error-cant-kick-yourself: "<red>You can't kick yourself."
-
-# +---------------------------------------------+ #
-# |             Dungeon Status Info             | #
-# +---------------------------------------------+ #
-
-dungeon-status-lock: "<white>This dungeon is now locked for your <dark_aqua>dungeon party<white>. No other players can enter in the next {1}, unless you invite them with /ud invite. Good luck, adventurers!"
-dungeon-status-locked: "This dungeon is <red>locked <gray>by a party. It will be open again in {1}."
-dungeon-status-lock-expired: "Your lock on <gold>{1} <gray>has expired. All players can enter again."
-dungeon-status-not-lockable: "This dungeon cannot be locked for dungeon parties."
-dungeon-room-not-lockable: "You cannot lock the dungeon from this room."
-dungeon-status-not-public: "This dungeon isn't public."
-dungeon-status-no-warp: "There is no location to teleport to."
-dungeon-status-cooldown: "You've been teleported back to the entrance because this dungeon is on <yellow>cooldown<gray>. It will open again in {1}."
-dungeon-status-lock-cooldown: "This can't be locked since it is on <yellow>cooldown<gray>. It will open again in {1}."
-dungeon-completed: "<gold>{1} <gray>has been completed and is now on <yellow>cooldown<gray>. It will open again in {2}."
-dungeon-complete-countdown: "<white>Congratulations on completing the dungeon. You will be teleported out in {1}, so get all the loot while you still can!"
-dungeon-reset-teleport: "The dungeon you were in has been reset. You have been teleported back to the entrance."
-dungeon-started: "<dark_green>Dungeon started."
-dungeon-stopped: "<red>Dungeon stopped."
-dungeon-room-lockable: '<gray>You can use this room to start a <dark_green>dungeon party<gray>. Use "/ud start" to lock the dungeon for the current players and compete for the highscore (/ud highscores).'
-dungeon-room-forbidden: "<red>ERROR: You've entered a room that should only be accessible after solving a different room. You've been teleported back to the entrance of the dungeon."
-dungeon-highscores-cleared: "<aqua>Highscores have been cleared."
-dungeon-requires-locking: '<gray>This dungeon must be <yellow>locked</yellow> to become active. Head to the lobby room and use "<em>/ud start</em>" to lock it for your dungeon party.</gray>'
-
-# +---------------------------------------------+ #
-# |                Dungeon Events               | #
-# +---------------------------------------------+ #
-
-dungeon-event-open:
-  title: "<white>Dungeon opened!</white>"
-  body: |-
-    <gold>{1}</gold> <dark_gray>has opened and is ready to welcome players.</dark_gray>
-    <gray><italic>{2}</italic></gray>
-dungeon-event-completed:
-  title: "<white>Dungeon completed!</white>"
-  body: "<gold>{1} <gray>has been completed and is now on cooldown. It will reopen in {2}."
-
-# +---------------------------------------------+ #
-# |                      Misc                   | #
-# +---------------------------------------------+ #
-
-dungeon-edit-start: "<green>Now editing dungeon <bold><gold>{1}</gold></bold>.</green>"
-player-party-start: "<white>You're now part of the dungeon party in <gold>{1}. Complete the dungeon as fast as possible to get a spot in the Top 5 Highscores! (/ud highscores)"
-player-invited: "<dark_aqua>The player has been added to the dungeon party."
-player-kicked: "<yellow>Player {1} was kicked from the dungeon party."
-player-party-kicked: "<yellow>You were kicked from the dungeon party."
-player-party-info: "<white><b>Party Leader:</b> {1},</white> <gold><b>Members:</b> {2}</gold>"
-invitation-received: "<dark_aqua>You've been added to the dungeon party in <gold>{1}!"
-player-left: "<dark_aqua>You've left the dungeon party."
-new-highscore: '<green>Your party''s time of {1} is a Top 5 highscore - you''ve been placed on rank {2}. Good job! <gray>Check "/ud highscores" to see your competition.'
-dungeon-highscores:
-  title: "<white>Dungeon Highscores</white>"
-  body: |-
-    <bold><gold>{1}</gold> <white>Top 5:</white></bold>
-    <bold><white>1. {2} </white></bold><gray>- {3}</gray>
-    <bold><white>2. {4} </white></bold><gray>- {5}</gray>
-    <bold><white>3. {6} </white></bold><gray>- {7}</gray>
-    <bold><white>4. {8} </white></bold><gray>- {9}</gray>
-    <bold><white>5. {10} </white></bold><gray>- {11}</gray>
-dungeon-info:
-  title: "<white>Dungeon Info</white>"
-  body: |-
-    <gold>{1}</gold>
-    <gray><italic>{2}</italic></gray>
-    <bold>Status:</bold> {3}
-    <bold>Players in dungeon:</bold> <gray>{4}</gray>
-elytra-disabled: "<red>A spell in this dungeon has disabled your Elytra!"
-enderpearl-disabled: "<red>A spell in this dungeon has rendered your Ender pearls useless!"
-windcharge-disabled: "<red>A spell in this dungeon has rendered your wind charges useless!"
-
-town-screen:
-  header: "<gold> .]|[.</gold>                            <gradient:#757575:#D7D7D7><bold>DUNGEON</gradient>                             <gold>.]|[.</gold>"
-  name:  "<gold><bold>{1}"
-  description: "<gray>{1}"
-  status:  "<white><bold>Status:</bold></white> {1}"
+reload: <success>Plugin reloaded.</success>

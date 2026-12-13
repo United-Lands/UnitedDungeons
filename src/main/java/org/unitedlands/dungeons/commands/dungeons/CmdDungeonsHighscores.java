@@ -13,6 +13,7 @@ import org.unitedlands.utils.United;
 @UnitedSubCommand (
     parent = CmdDungeons.class,
     name = "highscores",
+    usage = "/ud highscores <dungeon_name>",
     playerOnly = true
 )
 public class CmdDungeonsHighscores implements UnitedCommandExecutor {
@@ -30,13 +31,13 @@ public class CmdDungeonsHighscores implements UnitedCommandExecutor {
     @Override
     public void handleCommand(CommandSender sender, String[] args) {
         if (args.length != 1) {
-            United.messenger().send(sender, "info-player-highscores");
+            sendUsage(sender);
             return;
         }
 
         var dungeon = DungeonManager.instance().getDungeon(args[0]);
         if (dungeon == null) {
-            United.messenger().send(sender, "error-no-dungeon-found-by-name");
+            United.messenger().send(sender, "general-errors.dungeon-not-found");
             return;
         }
 
@@ -54,7 +55,7 @@ public class CmdDungeonsHighscores implements UnitedCommandExecutor {
             }
         }
 
-        United.messenger().sendFramed(sender, "dungeon-highscores", highscoreArray.toArray());
+        United.messenger().sendFramed(sender, "player.highscores", highscoreArray.toArray());
 
     }
 

@@ -37,11 +37,11 @@ public class CmdDungeonsAdminToggleVisualisation implements UnitedCommandExecuto
         switch (args[0]) {
             case "on":
                 EffectsManager.instance().addViewer((Player) sender);
-                United.messenger().send(sender, "visualisation-on");
+                United.messenger().send(sender, "admin.togglevisualisation.enabled");
                 break;
             case "off":
                 EffectsManager.instance().removeViewer((Player) sender);
-                United.messenger().send(sender, "visualisation-off");
+                United.messenger().send(sender, "admin.togglevisualisation.disabled");
                 break;
             default:
                 return;

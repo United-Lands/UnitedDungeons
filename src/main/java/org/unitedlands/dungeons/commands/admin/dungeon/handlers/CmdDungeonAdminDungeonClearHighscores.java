@@ -40,13 +40,13 @@ public class CmdDungeonAdminDungeonClearHighscores implements UnitedCommandExecu
 
         dungeon = DungeonManager.instance().getDungeon(args[0]);
         if (dungeon == null) {
-            United.messenger().send(sender, "error-no-dungeon-found-by-name");
+            United.messenger().send(sender, "general-errors.dungeon-not-found");
             return;
         }
 
         dungeon.setHighscores(new ArrayList<HighScore>());
 
-        United.messenger().send(sender, "dungeon-highscores-cleared");
+        United.messenger().send(sender, "admin.dungeon.clearhighscores.success");
 
         DungeonManager.instance().saveDungeon(dungeon, sender);
     }

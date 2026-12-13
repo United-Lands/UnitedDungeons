@@ -38,27 +38,27 @@ public class CmdDungeonAdminDungeonKick implements UnitedCommandExecutor {
         Player player = (Player) sender;
         var dungeon = DungeonManager.instance().getClosestDungeon(player.getLocation());
         if (dungeon == null) {
-            United.messenger().send(sender, "error-no-dungeon-found");
+            United.messenger().send(sender, "general-errors.no-dungeon-nearby");
             return;
         }
 
         if (!dungeon.isLocked()) {
-            United.messenger().send(sender, "error-dungeon-not-locked");
+            United.messenger().send(sender, "general-errors.dungeon-not-locked");
             return;
         }
 
         var playerToKick = Bukkit.getPlayer(args[0]);
         if (playerToKick == null) {
-            United.messenger().send(sender, "error-player-not-found");
+            United.messenger().send(sender, "general-errors.player-not-found");
             return;
         }
 
         if (!dungeon.isPlayerLockedInDungeon(player)) {
-            United.messenger().send(sender, "error-player-not-in-party");
+            United.messenger().send(sender, "general-errors.player-not-in-party");
             return;
         }
 
         dungeon.removeLockedPlayer(playerToKick);
-        United.messenger().send(sender, "player-kicked", playerToKick.getName());
+        United.messenger().send(sender, "admin.dungeon.kick.success", playerToKick.getName());
     }
 }

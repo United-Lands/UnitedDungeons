@@ -40,35 +40,35 @@ public class CmdDungeonsInvite implements UnitedCommandExecutor {
         Player player = (Player) sender;
         var dungeon = DungeonManager.instance().getClosestDungeon(player.getLocation());
         if (dungeon == null) {
-            United.messenger().send(sender, "error-no-dungeon-found");
+            United.messenger().send(sender, "general-errors.no-dungeon-nearby");
             return;
         }
 
         if (!dungeon.isLocked()) {
-            United.messenger().send(sender, "error-dungeon-not-locked");
+            United.messenger().send(sender, "general-errors.dungeon-not-locked");
             return;
         }
 
         if (!dungeon.isPlayerLockedInDungeon(player)) {
-            United.messenger().send(sender, "error-not-in-party");
+            United.messenger().send(sender, "general-errors.not-in-party");
             return;
         }
 
         var partyLeader = dungeon.getPartyLeader();
         if (!partyLeader.equals(player)) {
-            United.messenger().send(sender, "error-not-party-leader");
+            United.messenger().send(sender, "general-errors.not-party-leader");
             return;
         }
 
         var playerToInvite = Bukkit.getPlayer(args[0]);
         if (playerToInvite == null) {
-            United.messenger().send(sender, "error-player-not-found");
+            United.messenger().send(sender, "general-errors.player-not-found");
             return;
         }
 
         dungeon.invitePlayer(playerToInvite);
-        United.messenger().send(sender, "player-invited");
-        United.messenger().send(playerToInvite, "player-party-start", dungeon.getCleanName());
+        United.messenger().send(sender, "player.invite.success");
+        United.messenger().send(playerToInvite, "player.invite.received", dungeon.getCleanName());
 
     }
 

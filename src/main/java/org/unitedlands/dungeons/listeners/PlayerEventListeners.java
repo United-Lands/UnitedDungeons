@@ -32,10 +32,10 @@ public class PlayerEventListeners implements Listener {
             var dungeon = DungeonManager.instance().getPlayerDungeon(player);
             if (dungeon != null) {
                 if (type == EntityType.ENDER_PEARL && dungeon.disableEnderpearls()) {
-                    United.messenger().send(player, "enderpearl-disabled");
+                    United.messenger().send(player, "dungeon.spells.enderpearl-disabled");
                     event.setCancelled(true);
                 } else if (type == EntityType.WIND_CHARGE && dungeon.disableWindcharge()) {
-                    United.messenger().send(player, "windcharge-disabled");
+                    United.messenger().send(player, "dungeon.spells.windcharge-disabled");
                     event.setCancelled(true);
                 }
             }
@@ -51,7 +51,7 @@ public class PlayerEventListeners implements Listener {
                 var dungeon = DungeonManager.instance().getPlayerDungeon(player);
                 if (dungeon != null && dungeon.disableElytra()) {
                     event.setCancelled(true);
-                    United.messenger().send(player, "elytra-disabled");
+                    United.messenger().send(player, "dungeon.spells.elytra-disabled");
                 }
             }
         }

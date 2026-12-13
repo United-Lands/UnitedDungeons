@@ -36,12 +36,12 @@ public class CmdDungeonAdminDungeonEdit implements UnitedCommandExecutor {
         Player player = (Player) sender;
         Dungeon dungeon = DungeonManager.instance().getDungeon(args[0]);
         if (dungeon == null) {
-            United.messenger().send(sender, "error-no-dungeon-found-by-name");
+            United.messenger().send(sender, "general-errors.dungeon-not-found");
             return;
         }
 
         DungeonManager.instance().registerEditSessionForPlayer(player.getUniqueId(), dungeon);
-        United.messenger().send(sender, "dungeon-edit-start", dungeon.getName());
+        United.messenger().send(sender, "admin.dungeon.edit.success", dungeon.getName());
     }
 
 }

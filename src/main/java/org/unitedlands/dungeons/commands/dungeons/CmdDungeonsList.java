@@ -38,7 +38,7 @@ public class CmdDungeonsList implements UnitedCommandExecutor {
 
 
         var msg = String.join(", ", dungeonList);
-        United.messenger().sendRaw(sender, msg);
+        United.messenger().send(sender, "player.list.success", msg);
     }
 
 }

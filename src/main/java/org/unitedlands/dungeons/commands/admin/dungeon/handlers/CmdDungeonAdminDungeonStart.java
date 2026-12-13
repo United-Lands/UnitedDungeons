@@ -36,34 +36,34 @@ public class CmdDungeonAdminDungeonStart implements UnitedCommandExecutor {
         if (args.length == 0) {
             dungeon = DungeonManager.instance().getEditSessionForPlayr(player.getUniqueId());
             if (dungeon == null) {
-                United.messenger().send(sender, "error-no-edit-session");
+                United.messenger().send(sender, "general-errors.no-edit-session");
                 return;
             }
         } else if (args.length == 1) {
             dungeon = DungeonManager.instance().getDungeon(args[0]);
             if (dungeon == null) {
-                United.messenger().send(sender, "error-no-dungeon-found-by-name");
+                United.messenger().send(sender, "general-errors.dungeon-not-found");
                 return;
             }
         } else {
-            United.messenger().send(sender, "info-dungeon-start");
+            sendUsage(sender);
             return;
         }
 
         if (dungeon.getWarpLocation() == null) {
-            United.messenger().send(sender, "error-start-no-warp");
+            United.messenger().send(sender, "admin.dungeon.start.no-warp");
             return;
         }
 
         if (dungeon.getRooms() == null || dungeon.getRooms().size() == 0) {
-            United.messenger().send(sender, "error-start-no-rooms");
+            United.messenger().send(sender, "admin.dungeon.start.no-rooms");
             return;
         }
 
         dungeon.setActive(true);
         dungeon.reset();
 
-        United.messenger().send(sender, "dungeon-started");
+        United.messenger().send(sender, "admin.dungeon.start.success");
 
         DungeonManager.instance().saveDungeon(dungeon, sender);
 

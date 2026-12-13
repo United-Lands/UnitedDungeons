@@ -223,9 +223,9 @@ public class DungeonManager {
 
     public void saveDungeon(Dungeon dungeon, CommandSender sender) {
         if (!saveDungeon(dungeon)) {
-            United.messenger().send(sender, "save-error");
+            United.messenger().send(sender, "admin.save.error");
         } else {
-            United.messenger().send(sender, "save-success");
+            United.messenger().send(sender, "admin.save.success");
         }
     }
 

@@ -41,41 +41,41 @@ public class CmdDungeonsKick implements UnitedCommandExecutor {
 
         var dungeon = DungeonManager.instance().getPlayerDungeon(player);
         if (dungeon == null) {
-            United.messenger().send(sender, "error-not-dungeon");
+            United.messenger().send(sender, "general-errors.not-in-dungeon");
             return;
         }
 
         if (!dungeon.isPlayerLockedInDungeon(player)) {
-            United.messenger().send(sender, "error-not-in-party");
+            United.messenger().send(sender, "general-errors.not-in-party");
             return;
         }
 
         var partyLeader = dungeon.getPartyLeader();
         if (!partyLeader.equals(player)) {
-            United.messenger().send(sender, "error-not-party-leader");
+            United.messenger().send(sender, "general-errors.not-party-leader");
             return;
         }
 
         var playerToKick = Bukkit.getPlayer(args[0]);
         if (playerToKick == null) {
-            United.messenger().send(sender, "error-player-not-found");
+            United.messenger().send(sender, "general-errors.player-not-found");
             return;
         }
 
         if (playerToKick.getUniqueId().equals(player.getUniqueId())) {
-            United.messenger().send(sender, "error-cant-kick-yourself");
+            United.messenger().send(sender, "player.kick.cant-kick-yourself");
             return;
         }            
 
         var lockedPlayers = dungeon.getLockedPlayersInDungeon();
         if (!lockedPlayers.contains(playerToKick)) {
-            United.messenger().send(sender, "error-player-not-in-party");
+            United.messenger().send(sender, "general-errors.player-not-in-party");
             return;
         }
 
         dungeon.removeLockedPlayer(playerToKick);
-        United.messenger().send(player, "player-kicked", playerToKick.getName());
-        United.messenger().send(playerToKick, "player-party-kicked");
+        United.messenger().send(player, "player.kick.success", playerToKick.getName());
+        United.messenger().send(playerToKick, "player.kick.kicked");
 
     }
 

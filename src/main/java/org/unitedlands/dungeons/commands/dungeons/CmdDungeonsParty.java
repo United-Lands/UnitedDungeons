@@ -26,12 +26,12 @@ public class CmdDungeonsParty implements UnitedCommandExecutor {
 
         var dungeon = DungeonManager.instance().getPlayerDungeon(player);
         if (dungeon == null) {
-            United.messenger().send(sender, "error-not-in-party");
+            United.messenger().send(sender, "general-errors.not-in-party");
             return;
         }
 
         if (!dungeon.isPlayerLockedInDungeon(player)) {
-            United.messenger().send(sender, "error-not-in-party");
+            United.messenger().send(sender, "general-errors.not-in-party");
             return;
         }
 
@@ -41,7 +41,7 @@ public class CmdDungeonsParty implements UnitedCommandExecutor {
         var leaderName = partyLeader.getName();
         var memberNames = String.join(", ", lockedPlayers.stream().map(Player::getName).collect(Collectors.toList()));
 
-        United.messenger().send(player, "player-party-info",
+        United.messenger().send(player, "player.party.info",
                 leaderName, memberNames);
 
     }

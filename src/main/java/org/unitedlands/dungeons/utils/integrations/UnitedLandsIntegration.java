@@ -45,22 +45,23 @@ public class UnitedLandsIntegration implements Listener {
                 screen.removeComponent(key);
         }
 
-        screen.addComponent("header", "town-screen.header", UnitedDungeons.instance());
-        screen.addComponent("name", "town-screen.name", UnitedDungeons.instance(), dungeon.getCleanName());
-        screen.addComponent("description", "town-screen.description", UnitedDungeons.instance(), dungeon.getDescription());
+        screen.addComponent("header", "info-screens.settlement.header", UnitedDungeons.instance());
+        screen.addComponent("name", "info-screens.settlement.name", UnitedDungeons.instance(), dungeon.getCleanName());
+        screen.addComponent("description", "info-screens.settlement.description", UnitedDungeons.instance(), dungeon.getDescription());
 
-        String status = "<green>Open";
+        var plugin = UnitedDungeons.instance();
+        String status = United.messenger().get("dungeon.state.open", plugin);
         if (!dungeon.isActive()) {
-            status = "<red>Closed";
+            status = United.messenger().get("dungeon.state.closed", plugin);
         } else if (dungeon.isLocked()) {
-            status = "<gold>Locked <white>("
-                    + United.formatter().formatDuration(dungeon.getRemainingLockTime()) + ")";
+            status = United.messenger().get("dungeon.state.locked", plugin,
+                    United.formatter().formatDuration(dungeon.getRemainingLockTime()));
         } else if (dungeon.isOnCooldown()) {
-            status = "<gold>On Cooldown <white>("
-                    + United.formatter().formatDuration(dungeon.getRemainingCooldown()) + ")";
+            status = United.messenger().get("dungeon.state.on-cooldown", plugin,
+                    United.formatter().formatDuration(dungeon.getRemainingCooldown()));
         }
 
-        screen.addComponent("status", "town-screen.status", UnitedDungeons.instance(), status);
+        screen.addComponent("status", "info-screens.settlement.status", UnitedDungeons.instance(), status);
     }
 
     @EventHandler(priority = EventPriority.HIGH)

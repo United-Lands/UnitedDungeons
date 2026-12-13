@@ -32,13 +32,13 @@ public class CmdDungeonAdminBarrierInfo implements UnitedCommandExecutor {
         Player player = (Player) sender;
         Dungeon dungeon = DungeonManager.instance().getEditSessionForPlayr(player.getUniqueId());
         if (dungeon == null) {
-            United.messenger().send(sender, "error-no-edit-session");
+            United.messenger().send(sender, "general-errors.no-edit-session");
             return;
         }
 
         var room = DungeonManager.instance().getRoomAtLocation(dungeon, player.getLocation());
         if (room == null) {
-            United.messenger().send(sender, "error-not-in-room");
+            United.messenger().send(sender, "general-errors.not-in-room");
             return;
         }
 
@@ -49,7 +49,7 @@ public class CmdDungeonAdminBarrierInfo implements UnitedCommandExecutor {
             }
         }
         if (barrier == null) {
-            United.messenger().send(sender, "error-barrier-not-found");
+            United.messenger().send(sender, "admin.barrier.not-found");
             return;
         }
 
