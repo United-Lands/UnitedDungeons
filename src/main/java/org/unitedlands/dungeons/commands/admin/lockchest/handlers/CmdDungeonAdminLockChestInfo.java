@@ -17,7 +17,7 @@ import org.unitedlands.utils.United;
 @UnitedSubCommand (
     parent = CmdDungeonAdminLockChest.class,
     name = "info",
-    usage = "/uda lockchest create"
+    usage = "/uda lockchest info"
 )
 public class CmdDungeonAdminLockChestInfo implements UnitedCommandExecutor {
 

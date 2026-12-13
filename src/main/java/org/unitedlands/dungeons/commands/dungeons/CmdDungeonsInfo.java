@@ -23,7 +23,7 @@ public class CmdDungeonsInfo implements UnitedCommandExecutor {
     @Override
     public List<String> handleTab(CommandSender sender, String[] args) {
         if (args.length == 1) {
-            if (((Player) sender).hasPermission("united.dungeon.admin"))
+            if (((Player) sender).hasPermission("united.dungeons.admin"))
                 return DungeonManager.instance().getDungeonNames();
             return DungeonManager.instance().getPublicDungeonNames();
         }

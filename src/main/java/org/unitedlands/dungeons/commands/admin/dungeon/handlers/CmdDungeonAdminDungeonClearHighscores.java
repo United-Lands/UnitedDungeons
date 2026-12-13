@@ -16,7 +16,7 @@ import org.unitedlands.utils.United;
 @UnitedSubCommand (
     parent = CmdDungeonAdminDungeon.class,
     name = "clearhighscores",
-    usage = "/uda clearhighscores <dungeon_name>"
+    usage = "/uda dungeon clearhighscores <dungeon_name>"
 )
 public class CmdDungeonAdminDungeonClearHighscores implements UnitedCommandExecutor {
 

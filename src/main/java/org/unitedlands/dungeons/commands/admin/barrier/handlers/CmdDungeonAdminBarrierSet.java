@@ -18,7 +18,7 @@ import org.unitedlands.utils.United;
 @UnitedSubCommand (
     parent = CmdDungeonAdminBarrier.class,
     name = "set",
-    usage = "/uda barrier set <property> <valua>",
+    usage = "/uda barrier set <property> <value>",
     catchAll = true
 )
 public class CmdDungeonAdminBarrierSet implements UnitedCommandExecutor {

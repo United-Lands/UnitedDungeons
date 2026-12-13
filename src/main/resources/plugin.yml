@@ -4,5 +4,9 @@ main: org.unitedlands.dungeons.UnitedDungeons
 api-version: 1.21
 description: A custom United Lands plugin for dungeon management.
 author: Theriel_
-depend: [UnitedLib]
-softdepend: [UnitedLands]
+depend: [ UnitedLib ]
+softdepend: [ UnitedLands ]
+permissions:
+  united.dungeons.admin:
+    description: Access to /uda. Exempts from the lock, cooldown, room-order and reset teleports and shows non-public dungeons in /ud list and tab completion.
+    default: op
