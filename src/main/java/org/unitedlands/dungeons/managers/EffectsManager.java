@@ -18,6 +18,7 @@ import org.unitedlands.dungeons.classes.LockChest;
 import org.unitedlands.dungeons.classes.LootChest;
 import org.unitedlands.dungeons.classes.Spawner;
 import org.unitedlands.dungeons.classes.SupplyChest;
+import org.unitedlands.dungeons.classes.configs.UnitedDungeonsConfig;
 import org.unitedlands.utils.United;
 
 public class EffectsManager {
@@ -56,34 +57,24 @@ public class EffectsManager {
 
     private void startVisualisation() {
 
+        var settings = UnitedDungeonsConfig.get().visualisation();
+
         // POI visualisations
-        String dungeonCenterParticleName = UnitedDungeons.instance().getConfig().getString("visualisation.dungeon-center.particle");
-        Particle dungeonCenterParticle = Particle.valueOf(dungeonCenterParticleName);
-
-        String spawnerParticleName = UnitedDungeons.instance().getConfig().getString("visualisation.spawner.particle");
-        Particle spawnerParticle = Particle.valueOf(spawnerParticleName);
-
-        String lootChestParticleName = UnitedDungeons.instance().getConfig().getString("visualisation.loot-chest.particle");
-        Particle lootChestParticle = Particle.valueOf(lootChestParticleName);
-
-        String lockChestParticleName = UnitedDungeons.instance().getConfig().getString("visualisation.lock-chest.particle");
-        Particle lockChestParticle = Particle.valueOf(lockChestParticleName);
-
-        String supplyChestParticleName = UnitedDungeons.instance().getConfig().getString("visualisation.supply-chest.particle");
-        Particle supplyChestParticle = Particle.valueOf(supplyChestParticleName);
+        Particle dungeonCenterParticle = settings.dungeonCenterParticle();
+        Particle spawnerParticle = settings.spawnerParticle();
+        Particle lootChestParticle = settings.lootChestParticle();
+        Particle lockChestParticle = settings.lockChestParticle();
+        Particle supplyChestParticle = settings.supplyChestParticle();
 
         // Barrier visualisations
-        String barrierParticleName = UnitedDungeons.instance().getConfig().getString("visualisation.barrier.particle");
-        Particle barrierParticle = Particle.valueOf(barrierParticleName);
+        Particle barrierParticle = settings.barrierParticle();
 
         // Warp visualisations
-        String warpParticleName = UnitedDungeons.instance().getConfig().getString("visualisation.warp.particle");
-        Particle warpParticle = Particle.valueOf(warpParticleName);
+        Particle warpParticle = settings.warpParticle();
 
         // Room visualisations
-        String roomEdgeParticleName = UnitedDungeons.instance().getConfig().getString("visualisation.room-edge.particle");
-        Particle roomEdgeParticle = Particle.valueOf(roomEdgeParticleName);
-        Double roomEdgeParticleDensity = UnitedDungeons.instance().getConfig().getDouble("visualisation.room-edge.density");
+        Particle roomEdgeParticle = settings.roomEdgeParticle();
+        double roomEdgeParticleDensity = settings.roomEdgeDensity();
 
         displayTask = new BukkitRunnable() {
             @Override
@@ -211,8 +202,8 @@ public class EffectsManager {
 
     public void playBossMusicForPlayer(Player player, Location location) {
 
-        var sound = UnitedDungeons.instance().getConfig().getString("general.boss-music");
-        var loopticks = UnitedDungeons.instance().getConfig().getLong("general.boss-music-loop-length");
+        var sound = UnitedDungeonsConfig.get().general().bossMusic();
+        var loopticks = UnitedDungeonsConfig.get().general().bossMusicLoopLength();
 
         var task = new BukkitRunnable() {
             @Override
@@ -225,7 +216,7 @@ public class EffectsManager {
     }
 
     public void stopBossMusicForPlayer(Player player) {
-        var sound = UnitedDungeons.instance().getConfig().getString("general.boss-music");
+        var sound = UnitedDungeonsConfig.get().general().bossMusic();
         var task = soundLoopTasks.get(player.getUniqueId());
         if (task != null) {
             player.stopSound(sound);

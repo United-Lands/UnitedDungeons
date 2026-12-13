@@ -6,6 +6,7 @@ import java.util.List;
 import org.bukkit.command.CommandSender;
 import org.unitedlands.annotations.UnitedSubCommand;
 import org.unitedlands.dungeons.UnitedDungeons;
+import org.unitedlands.dungeons.classes.configs.UnitedDungeonsConfig;
 import org.unitedlands.dungeons.commands.CmdDungeonsAdmin;
 import org.unitedlands.dungeons.managers.DungeonManager;
 import org.unitedlands.registrars.command.UnitedCommandExecutor;
@@ -29,7 +30,7 @@ public class CmdDungeonsAdminReload implements UnitedCommandExecutor{
     public void handleCommand(CommandSender sender, String[] args) {
 
         DungeonManager.instance().stopChecks();
-        UnitedDungeons.instance().reloadConfig();
+        UnitedDungeonsConfig.get().reload();
         UnitedMessagesRegistrar.reload(UnitedDungeons.instance());
 
         if (args != null && args.length == 1 && args[0].equals("-all")) {

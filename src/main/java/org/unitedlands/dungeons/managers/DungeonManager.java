@@ -19,6 +19,7 @@ import org.unitedlands.dungeons.UnitedDungeons;
 import org.unitedlands.dungeons.classes.Dungeon;
 import org.unitedlands.dungeons.classes.Room;
 import org.unitedlands.dungeons.classes.Spawner;
+import org.unitedlands.dungeons.classes.configs.UnitedDungeonsConfig;
 import org.unitedlands.dungeons.utils.JsonUtils;
 import org.unitedlands.utils.United;
 
@@ -160,7 +161,7 @@ public class DungeonManager {
 
         United.logger().info("Starting dungeon checks...");
 
-        var frequency = UnitedDungeons.instance().getConfig().getLong("general.tick-frequency", 1L);
+        var frequency = UnitedDungeonsConfig.get().general().tickFrequency();
 
         dungeonCheckerTask = new BukkitRunnable() {
             @Override
@@ -189,7 +190,7 @@ public class DungeonManager {
                         if (dungeon.isOnCooldown()) {
                             continue;
                         } else {
-                            var autoResetTime = UnitedDungeons.instance().getConfig().getLong("general.auto-reset-time", 1800L);
+                            var autoResetTime = UnitedDungeonsConfig.get().general().autoResetTime();
                             if (autoResetTime != -1L) {
                                 var sleepStart = dungeon.getSleepStartTime();
                                 if (System.currentTimeMillis() - sleepStart > autoResetTime * 1000L) {

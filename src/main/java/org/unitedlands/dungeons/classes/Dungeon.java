@@ -18,6 +18,7 @@ import org.bukkit.event.player.PlayerTeleportEvent.TeleportCause;
 import org.bukkit.util.Vector;
 import org.jetbrains.annotations.NotNull;
 import org.unitedlands.dungeons.UnitedDungeons;
+import org.unitedlands.dungeons.classes.configs.UnitedDungeonsConfig;
 import org.unitedlands.dungeons.events.DungeonCompleteEvent;
 import org.unitedlands.dungeons.events.DungeonOpenEvent;
 import org.unitedlands.dungeons.events.HighscoreEvent;
@@ -402,7 +403,7 @@ public class Dungeon {
             return false;
 
         var difference = System.currentTimeMillis() - record.getTime();
-        var cooldown = UnitedDungeons.instance().getConfig().getInt("general.player-lock-cooldown", 0);
+        var cooldown = UnitedDungeonsConfig.get().general().playerLockCooldown();
 
         if (difference < cooldown * 1000) {
             return true;
@@ -416,7 +417,7 @@ public class Dungeon {
         if (record == null)
             return null;
 
-        var cooldown = UnitedDungeons.instance().getConfig().getInt("general.player-lock-cooldown", 0);
+        var cooldown = UnitedDungeonsConfig.get().general().playerLockCooldown();
         return (cooldown * 1000) - (System.currentTimeMillis() - record.getTime());
     }
 

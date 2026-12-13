@@ -8,6 +8,7 @@ import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.unitedlands.dungeons.UnitedDungeons;
+import org.unitedlands.dungeons.classes.configs.UnitedDungeonsConfig;
 import org.unitedlands.dungeons.managers.DungeonManager;
 import org.unitedlands.unitedlands.classes.events.infoscreen.SettlementInfoScreenEvent;
 import org.unitedlands.unitedlands.classes.events.settlement.SettlementMapRenderEvent;
@@ -31,7 +32,7 @@ public class UnitedLandsIntegration implements Listener {
         if (!event.getSettlement().hasMetadata(META_KEYNAME))
             return;
 
-        if (!UnitedDungeons.instance().getConfig().getBoolean("town-screen.enabled", false))
+        if (!UnitedDungeonsConfig.get().townScreen().enabled())
             return;
 
         var dungeonId = UUID

@@ -6,7 +6,7 @@ import java.util.List;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
 import org.unitedlands.annotations.UnitedSubCommand;
-import org.unitedlands.dungeons.UnitedDungeons;
+import org.unitedlands.dungeons.classes.configs.UnitedDungeonsConfig;
 import org.unitedlands.dungeons.classes.Barrier;
 import org.unitedlands.dungeons.classes.Dungeon;
 import org.unitedlands.dungeons.commands.admin.barrier.CmdDungeonAdminBarrier;
@@ -42,7 +42,7 @@ public class CmdDungeonAdminBarrierCreate implements UnitedCommandExecutor {
             return;
         }
 
-        Barrier barrier = new Barrier(player.getLocation(), UnitedDungeons.instance().getConfig().getInt("general.max-barrier-height", 1));
+        Barrier barrier = new Barrier(player.getLocation(), UnitedDungeonsConfig.get().general().maxBarrierHeight());
 
         room.addBarrier(barrier);
 
