@@ -68,8 +68,13 @@ public class SupplyChest {
             return true;
         if (o == null || getClass() != o.getClass())
             return false;
-        LootChest c = (LootChest) o;
+        SupplyChest c = (SupplyChest) o;
         return Objects.equals(uuid, c.getUuid());
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hashCode(uuid);
     }
 
 

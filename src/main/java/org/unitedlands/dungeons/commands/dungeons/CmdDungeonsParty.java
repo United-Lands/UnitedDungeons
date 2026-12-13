@@ -1,7 +1,6 @@
 package org.unitedlands.dungeons.commands.dungeons;
 
 import java.util.List;
-import java.util.stream.Collectors;
 
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
@@ -35,11 +34,8 @@ public class CmdDungeonsParty implements UnitedCommandExecutor {
             return;
         }
 
-        var partyLeader = dungeon.getPartyLeader();
-        var lockedPlayers = dungeon.getLockedPlayersInDungeon();
-
-        var leaderName = partyLeader.getName();
-        var memberNames = String.join(", ", lockedPlayers.stream().map(Player::getName).collect(Collectors.toList()));
+        var leaderName = dungeon.getPartyLeaderName();
+        var memberNames = String.join(", ", dungeon.getLockedPlayerNames());
 
         United.messenger().send(player, "player.party.info",
                 leaderName, memberNames);

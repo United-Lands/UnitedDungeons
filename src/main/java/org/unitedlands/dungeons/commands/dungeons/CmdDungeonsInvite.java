@@ -54,8 +54,7 @@ public class CmdDungeonsInvite implements UnitedCommandExecutor {
             return;
         }
 
-        var partyLeader = dungeon.getPartyLeader();
-        if (!partyLeader.equals(player)) {
+        if (!dungeon.isPartyLeader(player)) {
             United.messenger().send(sender, "general-errors.not-party-leader");
             return;
         }

@@ -199,4 +199,9 @@ public class Spawner {
         return Objects.equals(uuid, s.getUuid());
     }
 
+    @Override
+    public int hashCode() {
+        return Objects.hashCode(uuid);
+    }
+
 }

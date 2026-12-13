@@ -50,8 +50,7 @@ public class CmdDungeonsKick implements UnitedCommandExecutor {
             return;
         }
 
-        var partyLeader = dungeon.getPartyLeader();
-        if (!partyLeader.equals(player)) {
+        if (!dungeon.isPartyLeader(player)) {
             United.messenger().send(sender, "general-errors.not-party-leader");
             return;
         }
@@ -67,8 +66,7 @@ public class CmdDungeonsKick implements UnitedCommandExecutor {
             return;
         }            
 
-        var lockedPlayers = dungeon.getLockedPlayersInDungeon();
-        if (!lockedPlayers.contains(playerToKick)) {
+        if (!dungeon.isPlayerLockedInDungeon(playerToKick)) {
             United.messenger().send(sender, "general-errors.player-not-in-party");
             return;
         }

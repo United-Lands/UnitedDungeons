@@ -121,6 +121,11 @@ public class LootChest {
         return Objects.equals(uuid, c.getUuid());
     }
 
+    @Override
+    public int hashCode() {
+        return Objects.hashCode(uuid);
+    }
+
     public Inventory getInventory(UUID uuid) {
         if (inventories == null)
             return null;

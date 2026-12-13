@@ -255,9 +255,8 @@ public class Room {
 
                 List<UUID> playerUUIDs = new ArrayList<>();
 
-                if (dungeon != null && dungeon.isLocked() && !dungeon.getLockedPlayersInDungeon().isEmpty()) {
-                    playerUUIDs = dungeon.getLockedPlayersInDungeon().stream().map(Player::getUniqueId)
-                            .collect(Collectors.toList());
+                if (dungeon != null && dungeon.isLocked() && !dungeon.getLockedPlayerIds().isEmpty()) {
+                    playerUUIDs = new ArrayList<>(dungeon.getLockedPlayerIds());
                 } else {
                     playerUUIDs = playersInRoom.stream().map(Player::getUniqueId).collect(Collectors.toList());
                 }
@@ -705,6 +704,11 @@ public class Room {
             return false;
         Room r = (Room) o;
         return Objects.equals(uuid, r.getUuid());
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hashCode(uuid);
     }
 
     // #region Helper methods

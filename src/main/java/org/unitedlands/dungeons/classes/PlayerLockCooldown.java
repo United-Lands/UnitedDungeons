@@ -44,4 +44,9 @@ public class PlayerLockCooldown {
         PlayerLockCooldown c = (PlayerLockCooldown) o;
         return Objects.equals(this.player, c.getPlayer()) && Objects.equals(this.time, c.getTime());
     }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(player, time);
+    }
 }

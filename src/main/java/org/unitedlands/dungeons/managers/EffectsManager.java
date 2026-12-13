@@ -6,6 +6,7 @@ import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 
+import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.Particle;
 import org.bukkit.World;
@@ -28,7 +29,7 @@ public class EffectsManager {
         return instance;
     }
 
-    private Set<Player> viewers = new HashSet<>();
+    private Set<UUID> viewers = new HashSet<>();
 
     private BukkitRunnable displayTask = null;
     private Map<UUID, BukkitRunnable> soundLoopTasks = new HashMap<>();
@@ -40,19 +41,15 @@ public class EffectsManager {
     // #region Visualisation
 
     public void addViewer(Player player) {
-        if (!viewers.contains(player))
-            viewers.add(player);
+        viewers.add(player.getUniqueId());
 
         if (displayTask == null)
             startVisualisation();
     }
 
     public void removeViewer(Player player) {
-        if (viewers.contains(player)) {
-            viewers.remove(player);
-            if (viewers.isEmpty())
-                stopVisualisation();
-        }
+        if (viewers.remove(player.getUniqueId()) && viewers.isEmpty())
+            stopVisualisation();
     }
 
     private void startVisualisation() {
@@ -84,7 +81,11 @@ public class EffectsManager {
 
                 // Room visualisations
 
-                for (Player player : viewers) {
+                for (UUID viewerId : viewers) {
+
+                    var player = Bukkit.getPlayer(viewerId);
+                    if (player == null)
+                        continue;
 
                     for (var dungeon : dungeons) {
 

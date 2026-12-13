@@ -5,6 +5,8 @@ import java.util.Collection;
 import java.util.Collections;
 import java.util.Comparator;
 import java.util.HashSet;
+import java.util.List;
+import java.util.Objects;
 import java.util.Set;
 import java.util.UUID;
 import java.util.stream.Collectors;
@@ -106,10 +108,10 @@ public class Dungeon {
     private ArrayList<HighScore> highscores = new ArrayList<>();
 
     private Collection<Player> playersInDungeon = new HashSet<Player>();
-    private Collection<Player> playersInPullout = new HashSet<Player>();
+    private Set<UUID> playersInPullout = new HashSet<>();
 
-    private Player partyLeader;
-    private Collection<Player> lockedPlayersInDungeon = new HashSet<Player>();
+    private UUID partyLeader;
+    private Set<UUID> lockedPlayersInDungeon = new HashSet<>();
     private long lockStartTime;
 
     @Expose
@@ -182,7 +184,7 @@ public class Dungeon {
             for (Player player : playersInDungeon) {
                 if (player.hasPermission("united.dungeons.admin"))
                     continue;
-                if (!lockedPlayersInDungeon.contains(player)) {
+                if (!lockedPlayersInDungeon.contains(player.getUniqueId())) {
                     player.teleport(this.warpLocation, TeleportCause.SPECTATE);
                     United.messenger().send(player, "dungeon.status.locked",
                             United.formatter().formatDuration(this.getRemainingLockTime()));
@@ -193,7 +195,7 @@ public class Dungeon {
             for (Player player : playersInDungeon) {
                 if (player.hasPermission("united.dungeons.admin"))
                     continue;
-                if (playersInPullout == null || !playersInPullout.contains(player)) {
+                if (!playersInPullout.contains(player.getUniqueId())) {
                     player.teleport(this.warpLocation, TeleportCause.SPECTATE);
                     United.messenger().send(player, "dungeon.status.cooldown",
                             United.formatter().formatDuration(this.getRemainingCooldown()));
@@ -343,7 +345,11 @@ public class Dungeon {
     }
 
     public boolean isPlayerLockedInDungeon(Player player) {
-        return lockedPlayersInDungeon.contains(player);
+        return lockedPlayersInDungeon.contains(player.getUniqueId());
+    }
+
+    public boolean isPartyLeader(Player player) {
+        return player.getUniqueId().equals(partyLeader);
     }
 
     public Collection<Player> getPlayersInDungeon() {
@@ -353,7 +359,7 @@ public class Dungeon {
     }
 
     public void lockDungeon(Player lockingPlayer) {
-        partyLeader = lockingPlayer;
+        partyLeader = lockingPlayer.getUniqueId();
         lockDungeon();
     }
 
@@ -378,15 +384,15 @@ public class Dungeon {
             return;
         }
 
-        lockedPlayersInDungeon = validPlayersForLocking;
+        lockedPlayersInDungeon = validPlayersForLocking.stream().map(Player::getUniqueId).collect(Collectors.toCollection(HashSet::new));
         lockStartTime = System.currentTimeMillis();
         isLocked = true;
 
-        for (Player player : lockedPlayersInDungeon) {
+        for (Player player : validPlayersForLocking) {
             playerLockCooldowns.add(new PlayerLockCooldown(System.currentTimeMillis(), player.getUniqueId()));
 
         }
-        United.messenger().send(lockedPlayersInDungeon, "dungeon.status.lock",
+        United.messenger().send(validPlayersForLocking, "dungeon.status.lock",
                 United.formatter().formatDuration(this.getRemainingLockTime()));
 
         DungeonManager.instance().saveDungeon(this);
@@ -425,8 +431,7 @@ public class Dungeon {
         if (!isLocked)
             return;
 
-        if (!lockedPlayersInDungeon.contains(player))
-            lockedPlayersInDungeon.add(player);
+        lockedPlayersInDungeon.add(player.getUniqueId());
 
         United.messenger().send(player, "dungeon.party.invitation-received",
                 this.getCleanName());
@@ -437,9 +442,9 @@ public class Dungeon {
         if (!isLocked)
             return;
 
-        lockedPlayersInDungeon.remove(player);
+        lockedPlayersInDungeon.remove(player.getUniqueId());
 
-        if (partyLeader.equals(player) && !lockedPlayersInDungeon.isEmpty()) {
+        if (isPartyLeader(player) && !lockedPlayersInDungeon.isEmpty()) {
             partyLeader = lockedPlayersInDungeon.stream().findFirst().get();
         }
 
@@ -462,10 +467,10 @@ public class Dungeon {
 
         if (System.currentTimeMillis() - lockStartTime >= this.lockTime * 1000) {
 
-            United.messenger().send(lockedPlayersInDungeon, "dungeon.status.lock-expired",
+            United.messenger().send(getLockedPlayersInDungeon(), "dungeon.status.lock-expired",
                     this.getCleanName());
 
-            lockedPlayersInDungeon = new ArrayList<>();
+            lockedPlayersInDungeon = new HashSet<>();
             lockStartTime = 0;
             isLocked = false;
         }
@@ -490,15 +495,15 @@ public class Dungeon {
     public void complete() {
         updateHighscores();
 
-        playersInPullout = new HashSet<>(this.playersInDungeon);
-        playersInPullout.addAll(new HashSet<>(this.lockedPlayersInDungeon));
+        playersInPullout = this.playersInDungeon.stream().map(Player::getUniqueId).collect(Collectors.toCollection(HashSet::new));
+        playersInPullout.addAll(this.lockedPlayersInDungeon);
 
         Collection<Player> completingPlayers = new ArrayList<>();
-        if (this.isLocked && this.lockedPlayersInDungeon != null && !this.lockedPlayersInDungeon.isEmpty()) {
-            completingPlayers = this.lockedPlayersInDungeon;
+        if (this.isLocked && !this.lockedPlayersInDungeon.isEmpty()) {
+            completingPlayers = getLockedPlayersInDungeon();
         } else {
             if (this.playersInDungeon != null && !this.playersInDungeon.isEmpty()) {
-                completingPlayers = this.playersInDungeon;
+                completingPlayers = new ArrayList<>(this.playersInDungeon);
             }
         }
 
@@ -518,12 +523,11 @@ public class Dungeon {
         if (!this.isLocked || this.lockStartTime == 0)
             return;
 
-        if (this.lockedPlayersInDungeon == null || this.lockedPlayersInDungeon.isEmpty())
+        if (this.lockedPlayersInDungeon.isEmpty())
             return;
 
         Long timeToCompletion = System.currentTimeMillis() - (long) lockStartTime;
-        String playerNames = String.join(", ",
-                lockedPlayersInDungeon.stream().map(p -> p.getName()).collect(Collectors.toList()));
+        String playerNames = String.join(", ", getLockedPlayerNames());
 
         var newHighscore = new HighScore(timeToCompletion, playerNames);
 
@@ -604,7 +608,7 @@ public class Dungeon {
 
     public void resetLock() {
         partyLeader = null;
-        lockedPlayersInDungeon = new ArrayList<>();
+        lockedPlayersInDungeon = new HashSet<>();
         isLocked = false;
         lockStartTime = 0;
     }
@@ -872,15 +876,27 @@ public class Dungeon {
     }
 
     public Collection<Player> getLockedPlayersInDungeon() {
-        return lockedPlayersInDungeon;
+        return onlinePlayers(lockedPlayersInDungeon);
+    }
+
+    public Set<UUID> getLockedPlayerIds() {
+        return Collections.unmodifiableSet(lockedPlayersInDungeon);
+    }
+
+    public List<String> getLockedPlayerNames() {
+        return lockedPlayersInDungeon.stream().map(this::playerName).collect(Collectors.toList());
     }
 
     public double getLockStartTime() {
         return lockStartTime;
     }
 
-    public Player getPartyLeader() {
+    public UUID getPartyLeaderId() {
         return partyLeader;
+    }
+
+    public String getPartyLeaderName() {
+        return partyLeader != null ? playerName(partyLeader) : null;
     }
 
     public ArrayList<HighScore> getHighscores() {
@@ -900,7 +916,16 @@ public class Dungeon {
     }
 
     public Collection<Player> getPlayersInPullout() {
-        return playersInPullout;
+        return onlinePlayers(playersInPullout);
+    }
+
+    private Collection<Player> onlinePlayers(Collection<UUID> playerIds) {
+        return playerIds.stream().map(Bukkit::getPlayer).filter(Objects::nonNull).collect(Collectors.toList());
+    }
+
+    private String playerName(UUID playerId) {
+        var name = Bukkit.getOfflinePlayer(playerId).getName();
+        return name != null ? name : playerId.toString();
     }
 
     public boolean disableElytra() {

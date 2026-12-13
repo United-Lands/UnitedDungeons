@@ -53,7 +53,7 @@ public class CmdDungeonAdminDungeonKick implements UnitedCommandExecutor {
             return;
         }
 
-        if (!dungeon.isPlayerLockedInDungeon(player)) {
+        if (!dungeon.isPlayerLockedInDungeon(playerToKick)) {
             United.messenger().send(sender, "general-errors.player-not-in-party");
             return;
         }
