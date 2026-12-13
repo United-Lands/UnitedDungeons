@@ -1,6 +1,5 @@
 package org.unitedlands.dungeons.commands.admin.spawner.handlers;
 
-import java.lang.reflect.Field;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
@@ -12,6 +11,7 @@ import org.unitedlands.dungeons.classes.Dungeon;
 import org.unitedlands.dungeons.classes.Spawner;
 import org.unitedlands.dungeons.commands.admin.spawner.CmdDungeonsAdminSpawner;
 import org.unitedlands.dungeons.managers.DungeonManager;
+import org.unitedlands.dungeons.utils.FieldHelper;
 import org.unitedlands.registrars.command.UnitedCommandExecutor;
 import org.unitedlands.utils.United;
 
@@ -40,6 +40,11 @@ public class CmdDungeonsAdminSpawnerSet implements UnitedCommandExecutor {
             return;
         }
 
+        if (!propertyList.contains(args[0])) {
+            United.messenger().send(sender, "general-errors.unknown-property", args[0]);
+            return;
+        }
+
         Player player = (Player) sender;
         Dungeon dungeon = DungeonManager.instance().getEditSessionForPlayr(player.getUniqueId());
         if (dungeon == null) {
@@ -64,40 +69,10 @@ public class CmdDungeonsAdminSpawnerSet implements UnitedCommandExecutor {
             return;
         }
 
-        setSpawnerField(player, spawner, args[0], args[1]);
+        if (!FieldHelper.setField(sender, spawner, args[0], args[1]))
+            return;
 
         DungeonManager.instance().saveDungeon(dungeon, sender);
-    }
-
-    private void setSpawnerField(Player player, Spawner spawner, String fieldName, String arg) {
-        try {
-            Field field = Spawner.class.getDeclaredField(fieldName);
-            field.setAccessible(true);
-
-            Class<?> fieldType = field.getType();
-
-            Object value;
-            if (fieldType == int.class) {
-                value = Integer.parseInt(arg);
-            } else if (fieldType == double.class) {
-                value = Double.parseDouble(arg);
-            } else if (fieldType == long.class) {
-                value = Long.parseLong(arg);
-            } else if (fieldType == boolean.class) {
-                value = Boolean.parseBoolean(arg);
-            } else {
-                value = arg;
-            }
-
-            field.set(spawner, value);
-
-        } catch (NoSuchFieldException e) {
-            United.logger().error("Field " + fieldName + " does not exist.");
-        } catch (IllegalAccessException e) {
-            United.logger().error("Unable to access field " + fieldName + ".");
-        } catch (NumberFormatException e) {
-            United.logger().error("Invalid value for field " + fieldName + ".");
-        }
     }
 
 }

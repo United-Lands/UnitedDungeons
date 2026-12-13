@@ -1,6 +1,5 @@
 package org.unitedlands.dungeons.commands.admin.dungeon.handlers;
 
-import java.lang.reflect.Field;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
@@ -12,6 +11,7 @@ import org.unitedlands.dungeons.classes.Dungeon;
 import org.unitedlands.dungeons.classes.Room;
 import org.unitedlands.dungeons.commands.admin.dungeon.CmdDungeonAdminDungeon;
 import org.unitedlands.dungeons.managers.DungeonManager;
+import org.unitedlands.dungeons.utils.FieldHelper;
 import org.unitedlands.registrars.command.UnitedCommandExecutor;
 import org.unitedlands.utils.United;
 
@@ -23,14 +23,18 @@ import org.unitedlands.utils.United;
 )
 public class CmdDungeonAdminDungeonSet implements UnitedCommandExecutor {
 
-    private List<String> propertyList = Arrays.asList("location", "warp", "isPublic", "isLockable", "name",
-            "pulloutTime", "description", "cooldownTime", "lockTime", "ticksBeforeSleep", "disableElytra",
+    private final List<String> propertyList = List.of("location", "warp", "isPublic", "isLockable", "name",
+            "pulloutTime", "cooldownTime", "lockTime", "ticksBeforeSleep", "disableElytra",
             "disableEnderpearls", "disableWindcharge", "playerDetectionRange", "requireLock", "scaleMobLevels");
+    private final List<String> multiWordPropertyList = List.of("description");
 
     @Override
     public List<String> handleTab(CommandSender sender, String[] args) {
-        if (args.length == 1)
-            return propertyList;
+        if (args.length == 1) {
+            var fullList = new ArrayList<String>(propertyList);
+            fullList.addAll(multiWordPropertyList);
+            return fullList;
+        }
         return new ArrayList<>();
     }
 
@@ -38,6 +42,11 @@ public class CmdDungeonAdminDungeonSet implements UnitedCommandExecutor {
     public void handleCommand(CommandSender sender, String[] args) {
         if (args.length == 0) {
             sendUsage(sender);
+            return;
+        }
+
+        if (!propertyList.contains(args[0]) && !multiWordPropertyList.contains(args[0])) {
+            United.messenger().send(sender, "general-errors.unknown-property", args[0]);
             return;
         }
 
@@ -52,21 +61,23 @@ public class CmdDungeonAdminDungeonSet implements UnitedCommandExecutor {
             handleSetLocation(player, dungeon);
         } else if (args[0].equals("warp")) {
             handleSetWarp(player, dungeon);
-        } else if (args[0].equals("description")) {
-            handleSetDescription(player, dungeon, args);
         } else {
             handleSetField(player, dungeon, args);
         }
     }
 
-    private void handleSetDescription(Player player, Dungeon dungeon, String[] args) {
-        var description = String.join(" ", Arrays.copyOfRange(args, 1, args.length));
-        dungeon.setDescription(description);
-        saveDungeon(player, dungeon);
-    }
-
     private void handleSetField(Player player, Dungeon dungeon, String[] args) {
-        setDungeonField(player, dungeon, args[0], args[1]);
+        if (args.length < 2) {
+            sendUsage(player);
+            return;
+        }
+
+        var value = multiWordPropertyList.contains(args[0])
+                ? String.join(" ", Arrays.copyOfRange(args, 1, args.length))
+                : args[1];
+        if (!FieldHelper.setField(player, dungeon, args[0], value))
+            return;
+
         saveDungeon(player, dungeon);
     }
 
@@ -100,37 +111,6 @@ public class CmdDungeonAdminDungeonSet implements UnitedCommandExecutor {
 
     private void saveDungeon(Player player, Dungeon dungeon) {
         DungeonManager.instance().saveDungeon(dungeon, player);
-    }
-
-    private void setDungeonField(Player player, Dungeon dungeon, String fieldName, String arg) {
-        try {
-            Field field = Dungeon.class.getDeclaredField(fieldName);
-            field.setAccessible(true);
-
-            Class<?> fieldType = field.getType();
-
-            Object value;
-            if (fieldType == int.class || fieldType == Integer.class) {
-                value = Integer.parseInt(arg);
-            } else if (fieldType == double.class || fieldType == Double.class) {
-                value = Double.parseDouble(arg);
-            } else if (fieldType == long.class || fieldType == Long.class) {
-                value = Long.parseLong(arg);
-            } else if (fieldType == boolean.class || fieldType == Boolean.class) {
-                value = Boolean.parseBoolean(arg);
-            } else {
-                value = arg;
-            }
-
-            field.set(dungeon, value);
-
-        } catch (NoSuchFieldException e) {
-            United.logger().error("Field " + fieldName + " does not exist.");
-        } catch (IllegalAccessException e) {
-            United.logger().error("Unable to access field " + fieldName + ".");
-        } catch (NumberFormatException e) {
-            United.logger().error("Invalid value for field " + fieldName + ".");
-        }
     }
 
 }
