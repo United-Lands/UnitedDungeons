@@ -24,7 +24,8 @@ import org.unitedlands.utils.United;
 
 public class EffectsManager {
 
-    private static  EffectsManager instance;   
+    private static EffectsManager instance;
+
     public static EffectsManager instance() {
         return instance;
     }
@@ -206,6 +207,12 @@ public class EffectsManager {
         var sound = UnitedDungeonsConfig.get().general().bossMusic();
         var loopticks = UnitedDungeonsConfig.get().general().bossMusicLoopLength();
 
+        var existingTask = soundLoopTasks.remove(player.getUniqueId());
+        if (existingTask != null) {
+            existingTask.cancel();
+            player.stopSound(sound);
+        }
+
         var task = new BukkitRunnable() {
             @Override
             public void run() {
@@ -218,12 +225,25 @@ public class EffectsManager {
 
     public void stopBossMusicForPlayer(Player player) {
         var sound = UnitedDungeonsConfig.get().general().bossMusic();
-        var task = soundLoopTasks.get(player.getUniqueId());
+        var task = soundLoopTasks.remove(player.getUniqueId());
         if (task != null) {
             player.stopSound(sound);
             task.cancel();
-            soundLoopTasks.remove(player.getUniqueId());
         }
+    }
+
+    public void shutdown() {
+        viewers.clear();
+        stopVisualisation();
+
+        var sound = UnitedDungeonsConfig.get().general().bossMusic();
+        for (var entry : soundLoopTasks.entrySet()) {
+            entry.getValue().cancel();
+            var player = Bukkit.getPlayer(entry.getKey());
+            if (player != null)
+                player.stopSound(sound);
+        }
+        soundLoopTasks.clear();
     }
 
     public void stopBossMusicForPlayers(Set<Player> players) {

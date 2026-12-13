@@ -13,8 +13,6 @@ public class UnitedDungeons extends JavaPlugin {
 
     private static UnitedDungeons instance;
 
-    private DungeonManager dungeonManager;
-
     // private MapTownyIntegration mapTownyIntegration;
 
     @Override
@@ -30,16 +28,22 @@ public class UnitedDungeons extends JavaPlugin {
         United.logger().info("    |_/|_|| |__|(/_(_)| |_> ");
         United.logger().info("****************************");
 
-        loadManagers();
+        saveDefaultConfig();
+
+        try {
+            createManagers();
+        } catch (Exception ex) {
+            United.logger().error("UnitedDungeons failed to start and will be disabled: " + ex.getMessage());
+            getServer().getPluginManager().disablePlugin(this);
+            return;
+        }
 
         loadIntegrations();
 
-        saveDefaultConfig();
-
     }
 
-    private void loadManagers() {
-        dungeonManager = new DungeonManager();
+    private void createManagers() {
+        new DungeonManager();
         new LootChestManager();
         new MobManager();
         new EffectsManager();
@@ -58,8 +62,26 @@ public class UnitedDungeons extends JavaPlugin {
 
     @Override
     public void onDisable() {
-        dungeonManager.stopChecks();
-        super.onDisable();
+        runShutdownStep("effects", () -> {
+            if (EffectsManager.instance() != null)
+                EffectsManager.instance().shutdown();
+        });
+        runShutdownStep("dungeon checks", () -> {
+            if (DungeonManager.instance() != null)
+                DungeonManager.instance().stopChecks();
+        });
+        runShutdownStep("dungeon data", () -> {
+            if (DungeonManager.instance() != null)
+                DungeonManager.instance().saveAllDungeons();
+        });
+    }
+
+    private void runShutdownStep(String name, Runnable step) {
+        try {
+            step.run();
+        } catch (Exception ex) {
+            United.logger().error("Error while shutting down " + name + ": " + ex.getMessage());
+        }
     }
 
     public static UnitedDungeons instance() {

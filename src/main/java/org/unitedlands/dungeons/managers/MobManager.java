@@ -16,7 +16,7 @@ import org.unitedlands.utils.United;
 public class MobManager {
 
     private static MobManager instance;
-    
+
     public static MobManager instance() {
         return instance;
     }

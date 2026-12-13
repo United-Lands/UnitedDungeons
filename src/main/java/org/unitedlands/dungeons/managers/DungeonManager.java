@@ -25,7 +25,7 @@ import org.unitedlands.utils.United;
 
 public class DungeonManager {
 
-    private static  DungeonManager instance;
+    private static DungeonManager instance;
 
     public static DungeonManager instance() {
         return instance;
@@ -161,6 +161,9 @@ public class DungeonManager {
 
         United.logger().info("Starting dungeon checks...");
 
+        if (dungeonCheckerTask != null)
+            dungeonCheckerTask.cancel();
+
         var frequency = UnitedDungeonsConfig.get().general().tickFrequency();
 
         dungeonCheckerTask = new BukkitRunnable() {
@@ -217,8 +220,18 @@ public class DungeonManager {
             }
         }
         United.logger().info("Stopping dungeon checks...");
-        if (dungeonCheckerTask != null)
+        if (dungeonCheckerTask != null) {
             dungeonCheckerTask.cancel();
+            dungeonCheckerTask = null;
+        }
+    }
+
+    public void saveAllDungeons() {
+        United.logger().info("Saving dungeons...");
+        for (Dungeon dungeon : dungeons.values()) {
+            if (!saveDungeon(dungeon))
+                United.logger().error("Could not save dungeon " + dungeon.getName());
+        }
     }
 
     public void saveDungeon(Dungeon dungeon, CommandSender sender) {

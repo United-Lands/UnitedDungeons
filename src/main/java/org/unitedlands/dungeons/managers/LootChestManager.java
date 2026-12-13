@@ -11,7 +11,8 @@ import org.unitedlands.utils.United;
 
 public class LootChestManager {
 
-    private static  LootChestManager instance;
+    private static LootChestManager instance;
+
     public static LootChestManager instance() {
         return instance;
     }

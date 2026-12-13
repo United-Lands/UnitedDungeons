@@ -24,5 +24,6 @@ public class ServerListener implements Listener {
     @EventHandler
     public void onPlayerQuit(PlayerQuitEvent event) {
         EffectsManager.instance().removeViewer(event.getPlayer());
+        EffectsManager.instance().stopBossMusicForPlayer(event.getPlayer());
     }
 }
