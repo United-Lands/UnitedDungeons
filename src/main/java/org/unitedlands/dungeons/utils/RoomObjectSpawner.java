@@ -138,6 +138,8 @@ public class RoomObjectSpawner {
             var block = lockChest.getLocation().getBlock();
             block.setType(Material.CHEST, false);
             applyFacing(block, lockChest.getFacing(), "lock chest " + lockChest.getUuid());
+            if (block.getState(false) instanceof Chest chest)
+                chest.getBlockInventory().clear();
         }
     }
 

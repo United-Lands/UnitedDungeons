@@ -287,7 +287,10 @@ public class DungeonController {
 
     private void checkRooms(Dungeon dungeon) {
         boolean allRoomsComplete = true;
+        boolean hasRequiredRoom = false;
         for (var room : dungeon.getRooms()) {
+            if (room.mustBeCompleted())
+                hasRequiredRoom = true;
             if (room.isComplete())
                 continue;
             if (!room.getPlayersInRoom().isEmpty()) {
@@ -316,7 +319,7 @@ public class DungeonController {
             allRoomsComplete = allRoomsComplete && (room.isComplete() || !room.mustBeCompleted());
         }
 
-        if (allRoomsComplete)
+        if (hasRequiredRoom && allRoomsComplete)
             complete(dungeon);
     }
 
@@ -360,6 +363,11 @@ public class DungeonController {
             return;
 
         updatePlayersInDungeon(dungeon);
+
+        if (!session.isPlayerInDungeon(lockingPlayer)) {
+            United.messenger().send(lockingPlayer, "general-errors.not-in-room");
+            return;
+        }
 
         var validPlayersForLocking = new HashSet<Player>();
         for (Player player : session.getPlayersInDungeon()) {
