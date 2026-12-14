@@ -99,13 +99,13 @@ public class DungeonController {
 
         checkPlayerProximity(dungeon);
         checkCooldown(dungeon);
+        checkLock(dungeon);
         checkPlayerLockCooldowns(dungeon);
 
         if (!session.isSleeping()) {
             checkPlayerActivity(dungeon);
             if (dungeon.isOnCooldown())
                 return;
-            checkLock(dungeon);
             if (dungeon.requireLock() && !session.isLocked())
                 return;
             checkRooms(dungeon);
@@ -457,7 +457,7 @@ public class DungeonController {
         var pullout = session.getPlayersInDungeon().stream().map(Player::getUniqueId)
                 .collect(Collectors.toCollection(HashSet::new));
         pullout.addAll(session.getLockedPlayerIds());
-        session.setPlayersInPullout(pullout);
+        session.startPullout(pullout, dungeon.getPulloutTime() * 1000L);
 
         Collection<Player> completingPlayers = new ArrayList<>();
         if (session.isLocked() && !session.getLockedPlayerIds().isEmpty()) {
@@ -469,10 +469,6 @@ public class DungeonController {
         dungeon.startCooldown();
 
         (new DungeonCompleteEvent(dungeon, completingPlayers)).callEvent();
-
-        Bukkit.getScheduler().runTaskLater(UnitedDungeons.instance(), () -> {
-            session.setPlayersInPullout(new HashSet<>());
-        }, dungeon.getPulloutTime() * 20L);
 
         resetLock(dungeon);
 
@@ -550,6 +546,7 @@ public class DungeonController {
         }
 
         dungeon.clearCooldown();
+        session.clearPullout();
 
         resetLock(dungeon);
 

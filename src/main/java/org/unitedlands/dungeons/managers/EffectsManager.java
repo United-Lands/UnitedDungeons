@@ -90,6 +90,9 @@ public class EffectsManager {
 
                     for (var dungeon : dungeons) {
 
+                        if (!player.getWorld().equals(dungeon.getLocation().getWorld()))
+                            continue;
+
                         player.spawnParticle(dungeonCenterParticle, dungeon.getLocation(), 1, 0, 0, 0, 0);
 
                         if (dungeon.getWarpLocation() != null)

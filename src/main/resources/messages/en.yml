@@ -105,6 +105,8 @@ general-errors:
   player-not-found: <error>Couldn't find an online player by that name.</error>
   player-not-in-party: <error>Player is not part of a dungeon party.</error>
   unknown-property: "<error>Unknown property: {1}</error>"
+  value-out-of-range: "<error>{1} must be between {2} and {3}.</error>"
+  value-too-small: "<error>{1} must be at least {2}.</error>"
   wrong-number-format: <error>Invalid number format.</error>
 
 info-screens:

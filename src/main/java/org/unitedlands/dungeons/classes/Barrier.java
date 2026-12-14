@@ -5,6 +5,7 @@ import java.util.UUID;
 
 import org.bukkit.Location;
 import org.unitedlands.dungeons.utils.annotations.Info;
+import org.unitedlands.dungeons.utils.annotations.Range;
 
 import com.google.gson.annotations.Expose;
 
@@ -28,6 +29,7 @@ public class Barrier {
     private Boolean inverse = false;
     @Expose
     @Info
+    @Range(min = 0, max = 100)
     private Double triggerChance = 100d;
 
     @Expose

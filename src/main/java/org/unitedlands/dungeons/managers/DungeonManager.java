@@ -154,6 +154,8 @@ public class DungeonManager {
 
     public void loadDungeons() {
 
+        dataWriter.flush();
+
         dungeons = new HashMap<>();
         editSessions = new HashMap<>();
 
@@ -227,11 +229,11 @@ public class DungeonManager {
         }
     }
 
-    public void registerEditSessionForPlayer(UUID userId, Dungeon dungen) {
-        editSessions.put(userId, dungen);
+    public void registerEditSessionForPlayer(UUID userId, Dungeon dungeon) {
+        editSessions.put(userId, dungeon);
     }
 
-    public Dungeon getEditSessionForPlayr(UUID userId) {
+    public Dungeon getEditSessionForPlayer(UUID userId) {
         return editSessions.get(userId);
     }
 }

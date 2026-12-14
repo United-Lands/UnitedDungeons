@@ -5,7 +5,6 @@ import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.event.entity.EntityDeathEvent;
 import org.bukkit.event.entity.EntityExplodeEvent;
-import org.bukkit.event.entity.CreatureSpawnEvent.SpawnReason;
 import org.jetbrains.annotations.NotNull;
 import org.unitedlands.annotations.UnitedListener;
 import org.unitedlands.dungeons.managers.MobManager;
@@ -25,8 +24,6 @@ public class MobDeathListener implements Listener {
     }
 
     private void handleMobDeath(@NotNull LivingEntity entity) {
-        if (!(entity.getEntitySpawnReason() == SpawnReason.CUSTOM || entity.getEntitySpawnReason() == SpawnReason.PATROL))
-            return;
         MobManager.instance().checkMobKill(entity.getUniqueId());
     }
 }

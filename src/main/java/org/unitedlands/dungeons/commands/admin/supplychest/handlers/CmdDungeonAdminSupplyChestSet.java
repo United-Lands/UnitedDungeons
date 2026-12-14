@@ -45,7 +45,7 @@ public class CmdDungeonAdminSupplyChestSet implements UnitedCommandExecutor {
         }
 
         Player player = (Player) sender;
-        Dungeon dungeon = DungeonManager.instance().getEditSessionForPlayr(player.getUniqueId());
+        Dungeon dungeon = DungeonManager.instance().getEditSessionForPlayer(player.getUniqueId());
         if (dungeon == null) {
             United.messenger().send(sender, "general-errors.no-edit-session");
             return;

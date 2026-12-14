@@ -58,7 +58,7 @@ public class PlayerEventListeners implements Listener {
     }
 
     @EventHandler(ignoreCancelled = true)
-    private void onPlayerInteract(PlayerInteractEvent event) {
+    public void onPlayerInteract(PlayerInteractEvent event) {
 
         if (event.getAction() != Action.RIGHT_CLICK_BLOCK)
             return;

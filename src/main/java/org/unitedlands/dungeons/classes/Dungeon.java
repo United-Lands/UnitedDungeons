@@ -11,6 +11,7 @@ import org.bukkit.util.BoundingBox;
 import org.jetbrains.annotations.NotNull;
 import org.unitedlands.dungeons.classes.configs.UnitedDungeonsConfig;
 import org.unitedlands.dungeons.utils.annotations.Info;
+import org.unitedlands.dungeons.utils.annotations.Range;
 import com.google.gson.annotations.Expose;
 
 public class Dungeon {
@@ -35,6 +36,7 @@ public class Dungeon {
 
     @Expose
     @Info
+    @Range(min = 0)
     private int playerDetectionRange = 128;
 
     @Expose
@@ -50,12 +52,15 @@ public class Dungeon {
     private boolean isOnCooldown = false;
     @Expose
     @Info
+    @Range(min = 0)
     private long pulloutTime = 30;
     @Expose
     @Info
+    @Range(min = 0)
     private long cooldownTime = 120;
     @Expose
     @Info
+    @Range(min = 1)
     private long lockTime = 120;
     @Expose
     private long cooldownStart;
@@ -79,6 +84,7 @@ public class Dungeon {
 
     @Expose
     @Info
+    @Range(min = 1)
     private int ticksBeforeSleep = 60;
 
     @Expose
@@ -142,6 +148,9 @@ public class Dungeon {
     // #region Player lock cooldowns
 
     public void addPlayerLockCooldown(PlayerLockCooldown record) {
+        if (playerLockCooldowns == null)
+            playerLockCooldowns = new HashSet<>();
+        playerLockCooldowns.removeIf(r -> record.getPlayer().equals(r.getPlayer()));
         playerLockCooldowns.add(record);
     }
 
@@ -157,14 +166,18 @@ public class Dungeon {
         if (record == null)
             return null;
 
-        var cooldown = UnitedDungeonsConfig.get().general().playerLockCooldown();
-        return (cooldown * 1000L) - (System.currentTimeMillis() - record.getTime());
+        return getRemainingLockCooldown(record);
     }
 
     public boolean removeExpiredPlayerLockCooldowns() {
         if (playerLockCooldowns == null || playerLockCooldowns.isEmpty())
             return false;
-        return playerLockCooldowns.removeIf(r -> !isPlayerOnLockCooldown(r.getPlayer()));
+        return playerLockCooldowns.removeIf(r -> getRemainingLockCooldown(r) <= 0);
+    }
+
+    private long getRemainingLockCooldown(PlayerLockCooldown record) {
+        var cooldown = UnitedDungeonsConfig.get().general().playerLockCooldown();
+        return (cooldown * 1000L) - (System.currentTimeMillis() - record.getTime());
     }
 
     // #endregion

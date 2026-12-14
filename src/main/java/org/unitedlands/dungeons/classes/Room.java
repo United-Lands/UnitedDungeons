@@ -70,10 +70,6 @@ public class Room {
         length = Math.max(length, 2);
         height = Math.max(height, 2);
 
-        width = Math.max(width, 2);
-        length = Math.max(length, 2);
-        height = Math.max(height, 2);
-
         this.uuid = UUID.randomUUID();
 
         double halfWidth = (double) width / 2;

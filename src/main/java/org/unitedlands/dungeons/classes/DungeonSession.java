@@ -29,6 +29,7 @@ public class DungeonSession {
 
     private Collection<Player> playersInDungeon = new HashSet<>();
     private Set<UUID> playersInPullout = new HashSet<>();
+    private long pulloutEndTime = 0L;
 
     public DungeonSession(Dungeon dungeon) {
         this.dungeon = dungeon;
@@ -156,15 +157,27 @@ public class DungeonSession {
     }
 
     public boolean isPlayerInPullout(Player player) {
-        return playersInPullout.contains(player.getUniqueId());
+        return isPulloutActive() && playersInPullout.contains(player.getUniqueId());
     }
 
     public Collection<Player> getPlayersInPullout() {
+        if (!isPulloutActive())
+            return new ArrayList<>();
         return onlinePlayers(playersInPullout);
     }
 
-    public void setPlayersInPullout(Set<UUID> playersInPullout) {
-        this.playersInPullout = playersInPullout != null ? playersInPullout : new HashSet<>();
+    public void startPullout(Set<UUID> players, long durationMillis) {
+        playersInPullout = players != null ? players : new HashSet<>();
+        pulloutEndTime = System.currentTimeMillis() + durationMillis;
+    }
+
+    public void clearPullout() {
+        playersInPullout = new HashSet<>();
+        pulloutEndTime = 0L;
+    }
+
+    private boolean isPulloutActive() {
+        return System.currentTimeMillis() < pulloutEndTime;
     }
 
     private Collection<Player> onlinePlayers(Collection<UUID> playerIds) {

@@ -7,10 +7,8 @@ import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
 import org.unitedlands.annotations.UnitedSubCommand;
 import org.unitedlands.dungeons.classes.Dungeon;
-import org.unitedlands.dungeons.classes.Spawner;
 import org.unitedlands.dungeons.commands.admin.dungeon.CmdDungeonAdminDungeon;
 import org.unitedlands.dungeons.managers.DungeonManager;
-import org.unitedlands.dungeons.managers.MobManager;
 import org.unitedlands.dungeons.managers.DungeonController;
 import org.unitedlands.registrars.command.UnitedCommandExecutor;
 import org.unitedlands.utils.United;
@@ -36,7 +34,7 @@ public class CmdDungeonAdminDungeonStop implements UnitedCommandExecutor {
         Dungeon dungeon = null;
         Player player = (Player) sender;
         if (args.length == 0) {
-            dungeon = DungeonManager.instance().getEditSessionForPlayr(player.getUniqueId());
+            dungeon = DungeonManager.instance().getEditSessionForPlayer(player.getUniqueId());
             if (dungeon == null) {
                 United.messenger().send(sender, "general-errors.no-edit-session");
                 return;
@@ -50,12 +48,6 @@ public class CmdDungeonAdminDungeonStop implements UnitedCommandExecutor {
         } else {
             sendUsage(sender);
             return;
-        }
-
-        if (dungeon.getSpawners() != null) {
-            for (Spawner s : dungeon.getSpawners()) {
-                MobManager.instance().removeAllSpawnerMobs(s);
-            }
         }
 
         dungeon.setActive(false);

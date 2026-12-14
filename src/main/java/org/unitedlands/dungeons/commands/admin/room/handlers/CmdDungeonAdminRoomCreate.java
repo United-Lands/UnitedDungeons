@@ -10,6 +10,7 @@ import org.unitedlands.dungeons.classes.Dungeon;
 import org.unitedlands.dungeons.classes.Room;
 import org.unitedlands.dungeons.commands.admin.room.CmdDungeonAdminRoom;
 import org.unitedlands.dungeons.managers.DungeonManager;
+import org.unitedlands.dungeons.utils.DungeonEditor;
 import org.unitedlands.registrars.command.UnitedCommandExecutor;
 import org.unitedlands.utils.United;
 
@@ -35,7 +36,7 @@ public class CmdDungeonAdminRoomCreate implements UnitedCommandExecutor {
         }
 
         Player player = (Player) sender;
-        Dungeon dungeon = DungeonManager.instance().getEditSessionForPlayr(player.getUniqueId());
+        Dungeon dungeon = DungeonManager.instance().getEditSessionForPlayer(player.getUniqueId());
         if (dungeon == null) {
             United.messenger().send(sender, "general-errors.no-edit-session");
             return;
@@ -73,11 +74,8 @@ public class CmdDungeonAdminRoomCreate implements UnitedCommandExecutor {
         var roomLocation = player.getLocation().add(0, 4, 0);
         var newRoom = new Room(roomLocation, width, length, 8);
 
-        for (Room otherRoom : dungeon.getRooms()) {
-            if (otherRoom.getBoundingBox().overlaps(newRoom.getBoundingBox())) {
-                United.messenger().send(sender, "admin.room.overlap");
-            }
-        }
+        if (DungeonEditor.overlapsOtherRoom(dungeon, newRoom, newRoom.getBoundingBox()))
+            United.messenger().send(sender, "admin.room.overlap");
 
         newRoom.setName(name);
         newRoom.setDungeon(dungeon);

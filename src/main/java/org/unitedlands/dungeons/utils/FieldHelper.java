@@ -6,6 +6,7 @@ import java.util.List;
 
 import org.bukkit.command.CommandSender;
 import org.unitedlands.dungeons.utils.annotations.Info;
+import org.unitedlands.dungeons.utils.annotations.Range;
 import org.unitedlands.utils.United;
 
 public class FieldHelper {
@@ -54,6 +55,9 @@ public class FieldHelper {
                     value = arg;
             }
 
+            if (value instanceof Number number && !isInRange(sender, field, number))
+                return false;
+
             field.set(target, value);
             return true;
 
@@ -65,5 +69,30 @@ public class FieldHelper {
             United.messenger().send(sender, "general-errors.invalid-property-value", arg, fieldName);
             return false;
         }
+    }
+
+    private static boolean isInRange(CommandSender sender, Field field, Number number) {
+        var range = field.getAnnotation(Range.class);
+        if (range == null)
+            return true;
+
+        double value = number.doubleValue();
+        if (!Double.isNaN(value) && value >= range.min() && value <= range.max())
+            return true;
+
+        if (range.max() == Double.MAX_VALUE) {
+            United.messenger().send(sender, "general-errors.value-too-small", field.getName(),
+                    formatBound(range.min()));
+        } else {
+            United.messenger().send(sender, "general-errors.value-out-of-range", field.getName(),
+                    formatBound(range.min()), formatBound(range.max()));
+        }
+        return false;
+    }
+
+    private static String formatBound(double bound) {
+        if (bound == Math.rint(bound))
+            return String.valueOf((long) bound);
+        return String.valueOf(bound);
     }
 }

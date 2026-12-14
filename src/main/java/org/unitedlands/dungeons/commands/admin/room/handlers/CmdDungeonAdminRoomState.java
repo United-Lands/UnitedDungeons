@@ -37,7 +37,7 @@ public class CmdDungeonAdminRoomState implements UnitedCommandExecutor {
         }
 
         Player player = (Player) sender;
-        Dungeon dungeon = DungeonManager.instance().getEditSessionForPlayr(player.getUniqueId());
+        Dungeon dungeon = DungeonManager.instance().getEditSessionForPlayer(player.getUniqueId());
         if (dungeon == null) {
             United.messenger().send(sender, "general-errors.no-edit-session");
             return;
@@ -58,6 +58,9 @@ public class CmdDungeonAdminRoomState implements UnitedCommandExecutor {
                 break;
             case "edit":
                 room.edit();
+                break;
+            default:
+                sendUsage(sender);
                 break;
         }
 

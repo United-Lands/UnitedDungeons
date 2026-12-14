@@ -6,6 +6,7 @@ import java.util.UUID;
 import org.bukkit.Location;
 import org.unitedlands.dungeons.managers.MobManager;
 import org.unitedlands.dungeons.utils.annotations.Info;
+import org.unitedlands.dungeons.utils.annotations.Range;
 
 import com.google.gson.annotations.Expose;
 
@@ -18,15 +19,18 @@ public class Spawner {
 
     @Expose
     @Info
+    @Range(min = 0)
     private double radius = 16;
     @Expose
     @Info
     private String mobType = "ZOMBIE";
     @Expose
     @Info
+    @Range(min = 1)
     private int maxMobs = 1;
     @Expose
     @Info
+    @Range(min = 0)
     private double spawnFrequency = 1;
     @Expose
     @Info
@@ -34,6 +38,7 @@ public class Spawner {
 
     @Expose
     @Info
+    @Range(min = 1)
     private int killsToComplete = Integer.MAX_VALUE;
     @Expose
     private boolean isComplete = false;

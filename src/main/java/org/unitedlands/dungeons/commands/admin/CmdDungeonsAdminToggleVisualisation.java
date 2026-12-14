@@ -44,6 +44,7 @@ public class CmdDungeonsAdminToggleVisualisation implements UnitedCommandExecuto
                 United.messenger().send(sender, "admin.togglevisualisation.disabled");
                 break;
             default:
+                sendUsage(sender);
                 return;
         }
     }

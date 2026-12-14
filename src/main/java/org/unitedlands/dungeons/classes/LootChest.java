@@ -8,6 +8,7 @@ import java.util.UUID;
 import org.bukkit.Location;
 import org.bukkit.inventory.Inventory;
 import org.unitedlands.dungeons.utils.annotations.Info;
+import org.unitedlands.dungeons.utils.annotations.Range;
 
 import com.google.gson.annotations.Expose;
 
@@ -25,6 +26,7 @@ public class LootChest {
     private String randomLoot;
     @Expose
     @Info
+    @Range(min = 0)
     private int randomLootCount = 0;
     @Expose
     @Info

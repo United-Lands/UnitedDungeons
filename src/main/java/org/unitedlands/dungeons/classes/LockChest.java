@@ -158,11 +158,13 @@ public class LockChest {
 
             List<ItemStack> remaining = new ArrayList<>(chestItems);
             for (ItemStack expectedItem : expected) {
-                boolean matched = remaining.removeIf(
-                        chestItem -> UnitedLib.getInstance().getItemFactory().isItem(chestItem, expectedItem)
-                                && chestItem.getAmount() == expectedItem.getAmount());
-                if (!matched)
+                var match = remaining.stream()
+                        .filter(chestItem -> UnitedLib.getInstance().getItemFactory().isItem(chestItem, expectedItem)
+                                && chestItem.getAmount() == expectedItem.getAmount())
+                        .findFirst();
+                if (match.isEmpty())
                     return;
+                remaining.remove(match.get());
             }
 
             complete = true;

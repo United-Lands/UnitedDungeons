@@ -35,7 +35,7 @@ public class CmdDungeonAdminDungeonStart implements UnitedCommandExecutor {
         Player player = (Player) sender; 
 
         if (args.length == 0) {
-            dungeon = DungeonManager.instance().getEditSessionForPlayr(player.getUniqueId());
+            dungeon = DungeonManager.instance().getEditSessionForPlayer(player.getUniqueId());
             if (dungeon == null) {
                 United.messenger().send(sender, "general-errors.no-edit-session");
                 return;

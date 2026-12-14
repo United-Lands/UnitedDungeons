@@ -30,10 +30,15 @@ public class SelfListener implements Listener {
         var dungeon = event.getDungeon();
         var room = event.getRoom();
 
-        if (dungeon.isOnCooldown() || dungeon.getSession().isLocked())
-            return;
+        if (room.useBossMusic() && !dungeon.isOnCooldown() && !room.isComplete()) {
 
-        if (room.showTitle()) {
+            var location = new Location(player.getWorld(), room.getBoundingBox().getCenterX(),
+                    room.getBoundingBox().getCenterY(), room.getBoundingBox().getCenterZ());
+
+            EffectsManager.instance().playBossMusicForPlayer(player, location);
+        }
+
+        if (room.showTitle() && !dungeon.isOnCooldown()) {
 
             var title = Title.title(
                     Component.text(dungeon.getCleanName()).color(NamedTextColor.DARK_RED),
@@ -46,13 +51,8 @@ public class SelfListener implements Listener {
                 player.playSound(player.getLocation(), Sound.AMBIENT_CAVE, 1, 1);
         }
 
-        if (room.useBossMusic()) {
-
-            var location = new Location(player.getWorld(), room.getBoundingBox().getCenterX(),
-                    room.getBoundingBox().getCenterY(), room.getBoundingBox().getCenterZ());
-
-            EffectsManager.instance().playBossMusicForPlayer(player, location);
-        }
+        if (dungeon.isOnCooldown() || dungeon.getSession().isLocked())
+            return;
 
         if (dungeon.isActive() && !dungeon.isOnCooldown() && !dungeon.getSession().isLocked() && room.enableLocking()) {
             United.messenger().send(player, "dungeon.room.lockable");
