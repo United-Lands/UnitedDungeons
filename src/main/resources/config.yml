@@ -1,6 +1,7 @@
 general:
-  # The plugin tick speed in seconds (e.g. for room checks, spawner actions...)
-  tick-frequency: 1
+  # The plugin tick speed in milliseconds (e.g. for room checks, spawner actions...)
+  # Minimum is 50 (one server tick); values are rounded to whole server ticks.
+  tick-frequency: 1000
   # time in seconds that players can't be part of a dungeon party again
   player-lock-cooldown: 120
   # time in seconds that a dungeon needs to be sleeping in order to auto-reset. Use -1 to disable.

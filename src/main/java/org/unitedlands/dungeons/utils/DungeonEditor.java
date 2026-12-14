@@ -157,7 +157,9 @@ public class DungeonEditor {
             spawner.getLocation().add(shiftVector);
         }
         for (LootChest chest : room.getLootChests()) {
+            LootChestManager.instance().unregisterLootChest(chest);
             chest.getLocation().add(shiftVector);
+            LootChestManager.instance().registerLootChest(chest);
         }
         for (Barrier barrier : room.getBarriers()) {
             barrier.getLocation().add(shiftVector);

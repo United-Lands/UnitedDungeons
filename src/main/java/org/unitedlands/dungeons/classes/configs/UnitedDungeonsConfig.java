@@ -16,7 +16,7 @@ public interface UnitedDungeonsConfig extends UnitedConfigHandler {
     GeneralSettings general();
 
     record GeneralSettings(
-        @UnitedSetting(key = "tick-frequency",         def = "1")                  long   tickFrequency,
+        @UnitedSetting(key = "tick-frequency",         def = "1000")               long   tickFrequency,
         @UnitedSetting(key = "player-lock-cooldown",   def = "120")                int    playerLockCooldown,
         @UnitedSetting(key = "auto-reset-time",        def = "1800")               long   autoResetTime,
         @UnitedSetting(key = "max-barrier-height",     def = "8")                  int    maxBarrierHeight,

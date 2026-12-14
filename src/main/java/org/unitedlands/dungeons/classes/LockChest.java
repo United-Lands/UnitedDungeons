@@ -40,6 +40,8 @@ public class LockChest {
     @Info
     private boolean complete;
 
+    private List<ItemStack> requiredItemsParsed;
+
     public LockChest() {
 
     }
@@ -85,6 +87,12 @@ public class LockChest {
     }
 
     public List<ItemStack> getRequiredItemsParsed() {
+        if (requiredItemsParsed == null)
+            requiredItemsParsed = parseRequiredItems();
+        return requiredItemsParsed;
+    }
+
+    private List<ItemStack> parseRequiredItems() {
         var result = new ArrayList<ItemStack>();
         if (requiredItems != null && !requiredItems.isEmpty()) {
             var itemSets = requiredItems.split(";");
@@ -107,6 +115,7 @@ public class LockChest {
 
     public void setRequiredItems(String requiredItems) {
         this.requiredItems = requiredItems;
+        this.requiredItemsParsed = null;
     }
 
     public boolean isComplete() {
@@ -133,13 +142,15 @@ public class LockChest {
         if (block.getType() != Material.CHEST)
             return;
 
-        if (block.getState() instanceof Chest chest) {
+        if (block.getState(false) instanceof Chest chest) {
             Inventory inventory = chest.getBlockInventory();
+            var expected = getRequiredItemsParsed();
+            if (inventory.isEmpty() && !expected.isEmpty())
+                return;
+
             List<ItemStack> chestItems = Arrays.stream(inventory.getContents())
                     .filter(item -> item != null && item.getType().isItem())
                     .toList();
-
-            var expected = new ArrayList<>(getRequiredItemsParsed());
 
             if (chestItems.size() != expected.size()) {
                 return;
@@ -159,7 +170,7 @@ public class LockChest {
             Bukkit.getScheduler().runTaskLater(UnitedDungeons.instance(), () -> {
                 location.getWorld().playSound(location, Sound.ENTITY_PLAYER_LEVELUP, 1, 1);
                 new ParticleBuilder(Particle.WAX_OFF)
-                        .location(chest.getLocation())
+                        .location(location)
                         .offset(0.6, 0.6, 0.6)
                         .receivers(64)
                         .count(24)

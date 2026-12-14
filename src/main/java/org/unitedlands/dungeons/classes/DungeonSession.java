@@ -20,6 +20,7 @@ public class DungeonSession {
     private boolean sleeping = true;
     private int ticksWithoutPlayers = Integer.MAX_VALUE;
     private long sleepStartTime = 0L;
+    private boolean dirty = false;
 
     private boolean locked = false;
     private long lockStartTime;
@@ -59,6 +60,14 @@ public class DungeonSession {
 
     public void setSleepStartTime(long sleepStartTime) {
         this.sleepStartTime = sleepStartTime;
+    }
+
+    public boolean isDirty() {
+        return dirty;
+    }
+
+    public void setDirty(boolean dirty) {
+        this.dirty = dirty;
     }
 
     public boolean isLocked() {

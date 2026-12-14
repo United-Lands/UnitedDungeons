@@ -1,12 +1,9 @@
 package org.unitedlands.dungeons.classes;
 
-import java.util.Collection;
 import java.util.Objects;
 import java.util.UUID;
 
 import org.bukkit.Location;
-import org.bukkit.entity.Entity;
-import org.bukkit.entity.Player;
 import org.unitedlands.dungeons.managers.MobManager;
 import org.unitedlands.dungeons.utils.annotations.Info;
 
@@ -88,13 +85,7 @@ public class Spawner {
     }
 
     public boolean isPlayerNearby() {
-        Collection<Entity> nearbyEntities = location.getNearbyEntities(this.radius, this.radius, this.radius);
-        for (Entity entity : nearbyEntities) {
-            if (entity instanceof Player) {
-                return true;
-            }
-        }
-        return false;
+        return !location.getNearbyPlayers(this.radius).isEmpty();
     }
 
     // #region Getters & Setters

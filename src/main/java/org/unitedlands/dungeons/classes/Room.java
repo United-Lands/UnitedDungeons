@@ -232,6 +232,10 @@ public class Room {
             barriers.remove(barrier);
     }
 
+    public boolean hasObjectives() {
+        return !getSpawners().isEmpty() || !getLockChests().isEmpty();
+    }
+
     public boolean hasSpawnerAt(Block block) {
         for (Spawner spawner : getSpawners()) {
             if (spawner.getLocation().getBlock().equals(block))

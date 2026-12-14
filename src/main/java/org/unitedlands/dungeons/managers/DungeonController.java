@@ -57,6 +57,12 @@ public class DungeonController {
             dungeonCheckerTask.cancel();
 
         var frequency = UnitedDungeonsConfig.get().general().tickFrequency();
+        if (frequency < 50L) {
+            United.logger().warning("tick-frequency is set to " + frequency
+                    + "ms, which is below the minimum of 50ms. Using 50ms instead.");
+            frequency = 50L;
+        }
+        long periodTicks = Math.max(1L, Math.round(frequency / 50.0));
 
         dungeonCheckerTask = new BukkitRunnable() {
             @Override
@@ -66,7 +72,7 @@ public class DungeonController {
 
                 MobManager.instance().pruneMobs();
             }
-        }.runTaskTimer(UnitedDungeons.instance(), 0L, frequency * 20L);
+        }.runTaskTimer(UnitedDungeons.instance(), 0L, periodTicks);
     }
 
     public void stopChecks() {
@@ -106,7 +112,7 @@ public class DungeonController {
             if (dungeon.isOnCooldown())
                 return;
             var autoResetTime = UnitedDungeonsConfig.get().general().autoResetTime();
-            if (autoResetTime != -1L) {
+            if (autoResetTime != -1L && session.isDirty()) {
                 if (System.currentTimeMillis() - session.getSleepStartTime() > autoResetTime * 1000L) {
                     autoReset(dungeon);
                 }
@@ -236,6 +242,9 @@ public class DungeonController {
         }
 
         session.setPlayersInDungeon(currentPlayersInDungeon);
+
+        if (!currentPlayersInDungeon.isEmpty())
+            session.setDirty(true);
     }
 
     private void updatePlayersInRooms(Dungeon dungeon) {
@@ -302,10 +311,8 @@ public class DungeonController {
                     allLockChestsComplete = allLockChestsComplete && lockChest.isComplete();
                 }
 
-                if (room.mustBeCompleted()) {
-                    if (allSpawnersComplete && allLockChestsComplete)
-                        room.complete();
-                }
+                if ((room.mustBeCompleted() || room.hasObjectives()) && allSpawnersComplete && allLockChestsComplete)
+                    room.complete();
 
             }
             allRoomsComplete = allRoomsComplete && (room.isComplete() || !room.mustBeCompleted());
@@ -551,6 +558,7 @@ public class DungeonController {
             United.messenger().send(player, "dungeon.reset-teleport");
         }
         session.setPlayersInDungeon(new ArrayList<>());
+        session.setDirty(false);
     }
 
     public void teardown(Dungeon dungeon) {
@@ -596,6 +604,7 @@ public class DungeonController {
 
         session.setPlayersInDungeon(new ArrayList<>());
         session.setSleepStartTime(System.currentTimeMillis());
+        session.setDirty(false);
 
         if (wasOnCooldown)
             (new DungeonUpdatedEvent(dungeon)).callEvent();

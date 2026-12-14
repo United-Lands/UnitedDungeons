@@ -2,10 +2,10 @@ package org.unitedlands.dungeons.managers;
 
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
-import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
-import java.util.stream.Collectors;
 
 import org.bukkit.Bukkit;
 import org.unitedlands.UnitedLib;
@@ -22,6 +22,7 @@ public class MobManager {
     }
 
     private HashMap<UUID, Spawner> mobList = new HashMap<>();
+    private HashMap<Spawner, Set<UUID>> spawnerMobs = new HashMap<>();
 
     public MobManager() {
         instance = this;
@@ -87,22 +88,34 @@ public class MobManager {
     }
 
     public List<UUID> getSpawnerMobUUIDs(Spawner spawner) {
-        return mobList.entrySet().stream().filter(m -> m.getValue().equals(spawner)).map(Map.Entry::getKey)
-                .collect(Collectors.toList());
+        var mobs = spawnerMobs.get(spawner);
+        if (mobs == null)
+            return new ArrayList<>();
+        return new ArrayList<>(mobs);
     }
 
     public long getMobCount(Spawner spawner) {
-        return mobList.values().stream().filter(s -> s.equals(spawner)).collect(Collectors.counting());
+        var mobs = spawnerMobs.get(spawner);
+        return mobs == null ? 0 : mobs.size();
     }
 
     public void registerMob(UUID uuid, Spawner spawner) {
-        if (!mobList.containsKey(uuid))
-            mobList.put(uuid, spawner);
+        if (mobList.containsKey(uuid))
+            return;
+        mobList.put(uuid, spawner);
+        spawnerMobs.computeIfAbsent(spawner, s -> new HashSet<>()).add(uuid);
     }
 
     public void deregisterMob(UUID uuid) {
-        if (mobList.containsKey(uuid))
-            mobList.remove(uuid);
+        var spawner = mobList.remove(uuid);
+        if (spawner == null)
+            return;
+        var mobs = spawnerMobs.get(spawner);
+        if (mobs == null)
+            return;
+        mobs.remove(uuid);
+        if (mobs.isEmpty())
+            spawnerMobs.remove(spawner);
     }
 
     public boolean isMobRegistered(UUID uuid) {
