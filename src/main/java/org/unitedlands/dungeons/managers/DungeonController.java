@@ -355,7 +355,9 @@ public class DungeonController {
 
         var validPlayersForLocking = new HashSet<Player>();
         for (Player player : session.getPlayersInDungeon()) {
-            if (!dungeon.isPlayerOnLockCooldown(player.getUniqueId())) {
+            if (DungeonManager.instance().getPartyDungeon(player) != null) {
+                United.messenger().send(player, "dungeon.party.already-in-other-party");
+            } else if (!dungeon.isPlayerOnLockCooldown(player.getUniqueId())) {
                 validPlayersForLocking.add(player);
             } else {
                 United.messenger().send(player, "dungeon.party.still-on-lock-cooldown",
@@ -387,6 +389,9 @@ public class DungeonController {
             return;
 
         session.addLockedPlayer(player.getUniqueId());
+        dungeon.addPlayerLockCooldown(new PlayerLockCooldown(System.currentTimeMillis(), player.getUniqueId()));
+
+        DungeonManager.instance().saveDungeon(dungeon);
     }
 
     public void removeLockedPlayer(Dungeon dungeon, Player player) {
@@ -399,6 +404,8 @@ public class DungeonController {
         var remaining = session.getLockedPlayerIds();
         if (session.isPartyLeader(player) && !remaining.isEmpty()) {
             session.setPartyLeader(remaining.stream().findFirst().get());
+            United.messenger().send(session.getLockedPlayers(), "dungeon.party.new-leader",
+                    session.getPartyLeaderName());
         }
 
         if (remaining.isEmpty())

@@ -35,7 +35,7 @@ public class CmdDungeonAdminDungeonKick implements UnitedCommandExecutor {
             return;
         }
 
-        var playerToKick = Bukkit.getPlayer(args[0]);
+        var playerToKick = Bukkit.getPlayerExact(args[0]);
         if (playerToKick == null) {
             United.messenger().send(sender, "general-errors.player-not-found");
             return;

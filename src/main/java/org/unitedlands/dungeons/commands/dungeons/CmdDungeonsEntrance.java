@@ -1,7 +1,10 @@
 package org.unitedlands.dungeons.commands.dungeons;
 
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
+import java.util.UUID;
 
 import org.bukkit.Location;
 import org.bukkit.Sound;
@@ -22,6 +25,8 @@ import org.unitedlands.utils.United;
     playerOnly = true
 )
 public class CmdDungeonsEntrance implements UnitedCommandExecutor {
+
+    private static final Set<UUID> pendingTeleports = new HashSet<>();
 
     @Override
     public List<String> handleTab(CommandSender sender, String[] args) {
@@ -55,6 +60,12 @@ public class CmdDungeonsEntrance implements UnitedCommandExecutor {
             return;
         }
 
+        var playerId = player.getUniqueId();
+        if (!pendingTeleports.add(playerId)) {
+            United.messenger().send(sender, "player.entrance.already-teleporting");
+            return;
+        }
+
         United.messenger().send(sender, "player.entrance.teleport");
 
         new BukkitRunnable() {
@@ -62,6 +73,12 @@ public class CmdDungeonsEntrance implements UnitedCommandExecutor {
             int maxExecutions = 3;
 
             Location startBlock = player.getLocation().getBlock().getLocation();
+
+            @Override
+            public void cancel() {
+                pendingTeleports.remove(playerId);
+                super.cancel();
+            }
 
             @Override
             public void run() {
@@ -79,9 +96,9 @@ public class CmdDungeonsEntrance implements UnitedCommandExecutor {
                 counter++;
 
                 if (counter > maxExecutions) {
+                    this.cancel();
                     player.teleport(warpLocation);
                     player.playSound(player.getLocation(), Sound.ENTITY_PLAYER_LEVELUP, 1, 1);
-                    this.cancel();
                     return;
                 }
 

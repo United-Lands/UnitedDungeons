@@ -1,5 +1,6 @@
 package org.unitedlands.dungeons.commands.dungeons;
 
+import java.util.ArrayList;
 import java.util.List;
 
 import org.bukkit.command.CommandSender;
@@ -23,13 +24,8 @@ public class CmdDungeonsParty implements UnitedCommandExecutor {
 
         var player = (Player) sender;
 
-        var dungeon = DungeonManager.instance().getPlayerDungeon(player);
+        var dungeon = DungeonManager.instance().getPartyDungeon(player);
         if (dungeon == null) {
-            United.messenger().send(sender, "general-errors.not-in-party");
-            return;
-        }
-
-        if (!dungeon.getSession().isPlayerLocked(player)) {
             United.messenger().send(sender, "general-errors.not-in-party");
             return;
         }
@@ -44,7 +40,7 @@ public class CmdDungeonsParty implements UnitedCommandExecutor {
 
     @Override
     public List<String> handleTab(CommandSender sender, String[] args) {
-        return null;
+        return new ArrayList<>();
     }
 
 }

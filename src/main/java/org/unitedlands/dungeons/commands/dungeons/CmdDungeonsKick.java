@@ -40,13 +40,8 @@ public class CmdDungeonsKick implements UnitedCommandExecutor {
 
         var player = (Player) sender;
 
-        var dungeon = DungeonManager.instance().getPlayerDungeon(player);
+        var dungeon = DungeonManager.instance().getPartyDungeon(player);
         if (dungeon == null) {
-            United.messenger().send(sender, "general-errors.not-in-dungeon");
-            return;
-        }
-
-        if (!dungeon.getSession().isPlayerLocked(player)) {
             United.messenger().send(sender, "general-errors.not-in-party");
             return;
         }
@@ -56,7 +51,7 @@ public class CmdDungeonsKick implements UnitedCommandExecutor {
             return;
         }
 
-        var playerToKick = Bukkit.getPlayer(args[0]);
+        var playerToKick = Bukkit.getPlayerExact(args[0]);
         if (playerToKick == null) {
             United.messenger().send(sender, "general-errors.player-not-found");
             return;

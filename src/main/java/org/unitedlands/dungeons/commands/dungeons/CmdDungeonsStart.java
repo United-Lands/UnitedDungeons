@@ -54,6 +54,11 @@ public class CmdDungeonsStart implements UnitedCommandExecutor {
             return;
         }
 
+        if (!dungeon.isActive()) {
+            United.messenger().send(sender, "player.start.not-active");
+            return;
+        }
+
         if (!dungeon.isLockable()) {
             United.messenger().send(sender, "player.start.not-lockable");
             return;
@@ -61,6 +66,11 @@ public class CmdDungeonsStart implements UnitedCommandExecutor {
 
         if (!room.enableLocking()) {
             United.messenger().send(sender, "player.start.room-not-lockable");
+            return;
+        }
+
+        if (DungeonManager.instance().getPartyDungeon(player) != null) {
+            United.messenger().send(sender, "player.start.already-in-party");
             return;
         }
 

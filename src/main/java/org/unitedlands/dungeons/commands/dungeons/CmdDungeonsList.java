@@ -13,7 +13,7 @@ import org.unitedlands.utils.United;
 
 @UnitedSubCommand (
     parent = CmdDungeons.class,
-    name = "invite",
+    name = "list",
     usage = "/ud list",
     playerOnly = true
 )

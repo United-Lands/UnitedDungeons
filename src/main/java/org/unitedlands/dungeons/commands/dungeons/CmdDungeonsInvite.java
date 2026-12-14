@@ -50,7 +50,7 @@ public class CmdDungeonsInvite implements UnitedCommandExecutor {
             return;
         }
 
-        var playerToInvite = Bukkit.getPlayer(args[0]);
+        var playerToInvite = Bukkit.getPlayerExact(args[0]);
         if (playerToInvite == null) {
             United.messenger().send(sender, "general-errors.player-not-found");
             return;
@@ -58,6 +58,12 @@ public class CmdDungeonsInvite implements UnitedCommandExecutor {
 
         if (DungeonManager.instance().getPartyDungeon(playerToInvite) != null) {
             United.messenger().send(sender, "general-errors.player-already-in-party", playerToInvite.getName());
+            return;
+        }
+
+        if (dungeon.isPlayerOnLockCooldown(playerToInvite.getUniqueId())) {
+            United.messenger().send(sender, "player.invite.on-cooldown", playerToInvite.getName(),
+                    United.formatter().formatDuration(dungeon.getPlayerRemainingLockCooldown(playerToInvite.getUniqueId())));
             return;
         }
 

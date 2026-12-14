@@ -55,6 +55,8 @@ dungeon:
   complete-countdown: <label>Congratulations on completing the dungeon. You will be teleported out in <highlight>{1}</highlight>, so get all the loot while you still can!</label>
   new-highscore: <success>Your party's time of {1} is a Top 5 highscore - you've been placed on rank {2}. Good job! <body>Check "/ud highscores" to see your competition.</body></success>
   party:
+    already-in-other-party: <error>You weren't added to this dungeon party because you're already part of another one.</error>
+    new-leader: <label><highlight>{1}</highlight> is now the leader of your dungeon party.</label>
     still-on-lock-cooldown: <error>You can't join this dungeon party because you already joined one recently! ({1} cooldown remaining)</error>
   requires-locking: <body>This dungeon must be <warn>locked</warn> to become active. Head to the lobby room and use "<em>/ud start</em>" to lock it for your dungeon party.</body>
   reset-teleport: <label>The dungeon you were in has been reset. You have been teleported back to the entrance.</label>
@@ -114,6 +116,7 @@ info-screens:
 
 player:
   entrance:
+    already-teleporting: <error>You're already being teleported to the entrance.</error>
     cancelled: <error>Teleportation cancelled.</error>
     countdown: <label>{1}...</label>
     no-warp: <error>This dungeon has no entrance location.</error>
@@ -135,6 +138,7 @@ player:
       <label><bold>Status:</bold></label> {3}
       <label><bold>Players in dungeon:</bold></label> <body>{4}</body>
   invite:
+    on-cooldown: <error>{1} joined a party in this dungeon recently and can't join another one yet. ({2} cooldown remaining)</error>
     received: <label>You're now part of the dungeon party in <highlight>{1}</highlight>. Complete the dungeon as fast as possible to get a spot in the Top 5 Highscores! (/ud highscores)</label>
     success: <broadcast>The player has been added to the dungeon party.</broadcast>
   kick:
@@ -148,7 +152,9 @@ player:
   party:
     info: "<label><bold>Party Leader:</bold> {1},</label> <highlight><bold>Members:</bold> {2}</highlight>"
   start:
+    already-in-party: <error>You're already part of a dungeon party. Use "/ud leave" first if you want to start a new one.</error>
     leader-on-cooldown: <error>You can't start this dungeon party because you already joined one recently! ({1} cooldown remaining)</error>
+    not-active: <error>This dungeon is currently closed.</error>
     not-lockable: <label>This dungeon cannot be locked for dungeon parties.</label>
     on-cooldown: <body>This can't be locked since it is on <warn>cooldown</warn>. It will open again in {1}.</body>
     partly-solved: <error>You can't start a dungeon that has already been partly solved.</error>

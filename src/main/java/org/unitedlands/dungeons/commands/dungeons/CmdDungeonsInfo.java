@@ -39,7 +39,7 @@ public class CmdDungeonsInfo implements UnitedCommandExecutor {
         }
         
         var dungeon = DungeonManager.instance().getDungeon(args[0]);
-        if (dungeon == null) {
+        if (dungeon == null || (!dungeon.isPublic() && !sender.hasPermission("united.dungeons.admin"))) {
             United.messenger().send(sender, "general-errors.dungeon-not-found");
             return;
         }
