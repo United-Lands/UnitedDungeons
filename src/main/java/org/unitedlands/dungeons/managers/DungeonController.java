@@ -98,9 +98,9 @@ public class DungeonController {
             checkPlayerActivity(dungeon);
             if (dungeon.isOnCooldown())
                 return;
+            checkLock(dungeon);
             if (dungeon.requireLock() && !session.isLocked())
                 return;
-            checkLock(dungeon);
             checkRooms(dungeon);
         } else {
             if (dungeon.isOnCooldown())
@@ -150,9 +150,9 @@ public class DungeonController {
                 session.setSleepStartTime(System.currentTimeMillis());
             }
         } else {
+            session.setTicksWithoutPlayers(0);
             if (session.isSleeping()) {
                 United.logger().info("Dungeon " + dungeon.getName() + " waking up.");
-                session.setTicksWithoutPlayers(0);
                 session.setSleeping(false);
                 session.setSleepStartTime(0L);
             }
@@ -240,7 +240,12 @@ public class DungeonController {
 
     private void updatePlayersInRooms(Dungeon dungeon) {
 
-        var uncheckedOnlinePlayers = new HashSet<>(Bukkit.getOnlinePlayers());
+        World world = dungeon.getLocation().getWorld();
+        var uncheckedOnlinePlayers = new HashSet<Player>();
+        for (Player player : Bukkit.getOnlinePlayers()) {
+            if (player.getWorld().equals(world))
+                uncheckedOnlinePlayers.add(player);
+        }
 
         for (Room room : dungeon.getRooms()) {
 
@@ -329,9 +334,7 @@ public class DungeonController {
             United.messenger().send(session.getLockedPlayers(), "dungeon.status.lock-expired",
                     dungeon.getCleanName());
 
-            session.clearLock();
-
-            (new DungeonUpdatedEvent(dungeon)).callEvent();
+            endFailedLock(dungeon);
         }
     }
 
@@ -409,6 +412,13 @@ public class DungeonController {
         }
 
         if (remaining.isEmpty())
+            endFailedLock(dungeon);
+    }
+
+    private void endFailedLock(Dungeon dungeon) {
+        if (dungeon.requireLock())
+            reset(dungeon);
+        else
             resetLock(dungeon);
     }
 

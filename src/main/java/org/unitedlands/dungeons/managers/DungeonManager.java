@@ -39,8 +39,6 @@ public class DungeonManager {
         dataWriter = new DataWriter(UnitedDungeons.instance());
     }
 
-    // #region Public utility functions
-
     public Collection<Dungeon> getDungeons() {
         if (dungeons == null)
             return new ArrayList<Dungeon>();
@@ -121,8 +119,6 @@ public class DungeonManager {
         }
         return null;
     }
-
-    // #endregion
 
     public void addDungeon(Dungeon dungeon) {
         dungeons.put(dungeon.getUuid(), dungeon);

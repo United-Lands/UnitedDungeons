@@ -43,6 +43,10 @@ public class MobManager {
             United.logger().error("Error creating new mob for spawner " + spawner.getUuid());
             return;
         }
+        var entity = Bukkit.getEntity(newMobUuid);
+        if (entity != null)
+            entity.setPersistent(false);
+
         registerMob(newMobUuid, spawner);
     }
 
@@ -55,10 +59,8 @@ public class MobManager {
             if (entity == null)
                 mobsToPrune.add(mobId);
         }
-        for (var mobId : mobsToPrune) {
-            United.logger().info("Entity with id " + mobId + " no longer trackable, removing.");
+        for (var mobId : mobsToPrune)
             deregisterMob(mobId);
-        }
     }
 
     public void removeAllSpawnerMobs(Spawner spawner) {

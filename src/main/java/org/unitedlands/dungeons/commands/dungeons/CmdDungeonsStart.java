@@ -82,7 +82,7 @@ public class CmdDungeonsStart implements UnitedCommandExecutor {
         }
 
         for (Room r : dungeon.getRooms()) {
-            if (r.mustBeCompleted()) {
+            if (r.mustBeCompleted() && hasObjectives(r)) {
                 if (r.isComplete()) {
                     United.messenger().send(sender, "player.start.partly-solved");
                     return;
@@ -91,6 +91,10 @@ public class CmdDungeonsStart implements UnitedCommandExecutor {
         }
 
         DungeonController.instance().lockDungeon(dungeon, player);
+    }
+
+    private boolean hasObjectives(Room room) {
+        return !room.getSpawners().isEmpty() || !room.getLockChests().isEmpty();
     }
 
 }

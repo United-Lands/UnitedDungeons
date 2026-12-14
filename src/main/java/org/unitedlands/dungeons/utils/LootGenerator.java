@@ -86,20 +86,22 @@ public class LootGenerator {
 
         var random = ThreadLocalRandom.current();
 
-        int splits = 1;
         int amount = itemStack.getAmount();
-        if (itemStack.getMaxStackSize() == 1) {
-            splits = itemStack.getAmount();
-        } else {
-            int maxSplits = Math.min(itemStack.getAmount(), 3);
-            splits = 1 + random.nextInt(maxSplits);
-        }
+        if (amount <= 0)
+            return;
+
+        int maxStack = Math.max(1, itemStack.getMaxStackSize());
+        int minSplits = (amount + maxStack - 1) / maxStack;
+        int maxSplits = Math.max(minSplits, Math.min(amount, 3));
+        int splits = random.nextInt(minSplits, maxSplits + 1);
 
         int[] splitAmounts = new int[splits];
         int remaining = amount;
         for (int i = 0; i < splits - 1; i++) {
-            int max = remaining - (splits - i - 1);
-            int split = 1 + (max > 1 ? random.nextInt(max - 1) : 0);
+            int stacksLeft = splits - i - 1;
+            int lower = Math.max(1, remaining - maxStack * stacksLeft);
+            int upper = Math.min(maxStack, remaining - stacksLeft);
+            int split = random.nextInt(lower, upper + 1);
             splitAmounts[i] = split;
             remaining -= split;
         }
@@ -111,13 +113,21 @@ public class LootGenerator {
                 emptySlots.add(i);
         }
 
+        int lostAmount = 0;
         for (int splitAmount : splitAmounts) {
-            if (emptySlots.isEmpty())
-                break;
+            if (emptySlots.isEmpty()) {
+                lostAmount += splitAmount;
+                continue;
+            }
             int slotIndex = emptySlots.remove(random.nextInt(emptySlots.size()));
             var subStack = itemStack.clone();
             subStack.setAmount(splitAmount);
             inv.setItem(slotIndex, subStack);
+        }
+
+        if (lostAmount > 0) {
+            United.logger().error("Inventory full, could not add " + lostAmount + " of " + amount + " "
+                    + lootSet.getItem() + " for " + context);
         }
     }
 
