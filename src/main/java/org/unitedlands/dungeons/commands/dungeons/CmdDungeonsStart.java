@@ -30,13 +30,8 @@ public class CmdDungeonsStart implements UnitedCommandExecutor {
     public void handleCommand(CommandSender sender, String[] args) {
 
         Player player = (Player) sender;
-        var dungeon = DungeonManager.instance().getClosestDungeon(player.getLocation());
-        if (dungeon == null) {
-            United.messenger().send(sender, "general-errors.no-dungeon-nearby");
-            return;
-        }
-
-        var room = DungeonManager.instance().getRoomAtLocation(dungeon, player.getLocation());
+        var dungeon = DungeonManager.instance().getDungeonAtLocation(player.getLocation());
+        var room = dungeon != null ? DungeonManager.instance().getRoomAtLocation(dungeon, player.getLocation()) : null;
         if (room == null) {
             United.messenger().send(sender, "general-errors.not-in-room");
             return;

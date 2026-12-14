@@ -15,6 +15,7 @@ import org.bukkit.entity.Player;
 import org.bukkit.event.player.PlayerTeleportEvent.TeleportCause;
 import org.bukkit.scheduler.BukkitRunnable;
 import org.bukkit.scheduler.BukkitTask;
+import org.bukkit.util.BoundingBox;
 import org.unitedlands.dungeons.UnitedDungeons;
 import org.unitedlands.dungeons.classes.Dungeon;
 import org.unitedlands.dungeons.classes.HighScore;
@@ -128,19 +129,16 @@ public class DungeonController {
         boolean playerNearby = false;
 
         World world = location.getWorld();
-        double lx = location.getX();
-        double ly = location.getY();
-        double lz = location.getZ();
+        BoundingBox detectionBox = dungeon.getRoomBounds();
+        if (detectionBox == null)
+            detectionBox = BoundingBox.of(location, 0, 0, 0);
+        detectionBox.expand(range);
 
         for (Player player : Bukkit.getOnlinePlayers()) {
             if (!player.getWorld().equals(world))
                 continue;
 
-            if (Math.abs(player.getX() - lx) > range)
-                continue;
-            if (Math.abs(player.getY() - ly) > range)
-                continue;
-            if (Math.abs(player.getZ() - lz) > range)
+            if (!detectionBox.contains(player.getX(), player.getY(), player.getZ()))
                 continue;
 
             playerNearby = true;

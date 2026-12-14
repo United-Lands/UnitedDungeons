@@ -6,6 +6,7 @@ import java.util.Collection;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.UUID;
 import java.util.function.Consumer;
 import java.util.stream.Collectors;
@@ -93,6 +94,19 @@ public class DungeonManager {
         }
 
         return closestDungeon;
+    }
+
+    public Dungeon getDungeonAtLocation(Location location) {
+        if (dungeons == null || location == null)
+            return null;
+
+        for (var dungeon : dungeons.values()) {
+            if (!Objects.equals(dungeon.getLocation().getWorld(), location.getWorld()))
+                continue;
+            if (getRoomAtLocation(dungeon, location) != null)
+                return dungeon;
+        }
+        return null;
     }
 
     public Room getRoomAtLocation(Dungeon dungeon, Location location) {

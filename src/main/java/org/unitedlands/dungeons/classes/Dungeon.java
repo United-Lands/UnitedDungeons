@@ -7,6 +7,7 @@ import java.util.UUID;
 import java.util.stream.Collectors;
 
 import org.bukkit.Location;
+import org.bukkit.util.BoundingBox;
 import org.jetbrains.annotations.NotNull;
 import org.unitedlands.dungeons.classes.configs.UnitedDungeonsConfig;
 import org.unitedlands.dungeons.utils.annotations.Info;
@@ -197,6 +198,20 @@ public class Dungeon {
             if (name.equals(otherRoom.getNeedsOtherRoomCompleted()))
                 otherRoom.setNeedsOtherRoomCompleted(null);
         }
+    }
+
+    public BoundingBox getRoomBounds() {
+        BoundingBox bounds = null;
+        for (Room room : getRooms()) {
+            var box = room.getBoundingBox();
+            if (box == null)
+                continue;
+            if (bounds == null)
+                bounds = box.clone();
+            else
+                bounds.union(box);
+        }
+        return bounds;
     }
 
     public Set<Spawner> getSpawners() {
