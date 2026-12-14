@@ -12,6 +12,7 @@ import org.unitedlands.dungeons.classes.LootChest;
 import org.unitedlands.dungeons.commands.admin.lootchest.CmdDungeonAdminLootChest;
 import org.unitedlands.dungeons.managers.DungeonManager;
 import org.unitedlands.dungeons.utils.FieldHelper;
+import org.unitedlands.dungeons.utils.Validation;
 import org.unitedlands.registrars.command.UnitedCommandExecutor;
 import org.unitedlands.utils.United;
 
@@ -68,10 +69,30 @@ public class CmdDungeonAdminLootChestSet implements UnitedCommandExecutor {
             return;
         }
 
-        if (!FieldHelper.setField(sender, chest, args[0], args[1]))
+        if (args[0].equals("material")) {
+            if (!handleSetMaterial(sender, chest, args[1].trim()))
+                return;
+        } else if (!FieldHelper.setField(sender, chest, args[0], args[1])) {
             return;
+        }
 
         DungeonManager.instance().saveDungeon(dungeon, sender);
+    }
+
+    private boolean handleSetMaterial(CommandSender sender, LootChest chest, String value) {
+        if (value.equalsIgnoreCase("NULL")) {
+            chest.setMaterial(null);
+            return true;
+        }
+
+        var material = Validation.parseBlockMaterial(value);
+        if (material == null) {
+            United.messenger().send(sender, "general-errors.invalid-block-material", value);
+            return false;
+        }
+
+        chest.setMaterial(material.name());
+        return true;
     }
 
 }

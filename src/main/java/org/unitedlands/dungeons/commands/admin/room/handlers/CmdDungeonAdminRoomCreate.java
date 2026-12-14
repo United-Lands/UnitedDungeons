@@ -52,22 +52,26 @@ public class CmdDungeonAdminRoomCreate implements UnitedCommandExecutor {
             return;
         }
 
-        var roomLocation = player.getLocation().add(0, 4, 0);
-        Room newRoom = null;
+        var width = 8;
+        var length = 8;
 
         if (args.length == 3) {
-            var width = 8;
-            var length = 8;
             try {
                 width = Integer.parseInt(args[1]);
                 length = Integer.parseInt(args[2]);
-                newRoom = new Room(roomLocation, width, length, 8);
-            } catch (Exception ex) {
-                newRoom = new Room(roomLocation, 8, 8, 8);
+            } catch (NumberFormatException ex) {
+                United.messenger().send(sender, "general-errors.wrong-number-format");
+                return;
             }
-        } else {
-            newRoom = new Room(roomLocation, 8, 8, 8);
+
+            if (width < 2 || length < 2) {
+                United.messenger().send(sender, "admin.room.expand.too-small");
+                return;
+            }
         }
+
+        var roomLocation = player.getLocation().add(0, 4, 0);
+        var newRoom = new Room(roomLocation, width, length, 8);
 
         for (Room otherRoom : dungeon.getRooms()) {
             if (otherRoom.getBoundingBox().overlaps(newRoom.getBoundingBox())) {

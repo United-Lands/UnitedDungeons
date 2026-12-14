@@ -6,6 +6,7 @@ import java.util.Set;
 import java.util.UUID;
 
 import org.bukkit.Location;
+import org.bukkit.block.Block;
 import org.bukkit.entity.Player;
 import org.bukkit.util.BoundingBox;
 import org.unitedlands.dungeons.managers.EffectsManager;
@@ -229,6 +230,34 @@ public class Room {
             return;
         if (barriers.contains(barrier))
             barriers.remove(barrier);
+    }
+
+    public boolean hasSpawnerAt(Block block) {
+        for (Spawner spawner : getSpawners()) {
+            if (spawner.getLocation().getBlock().equals(block))
+                return true;
+        }
+        return false;
+    }
+
+    public boolean hasBlockObjectAt(Block block) {
+        for (LootChest chest : getLootChests()) {
+            if (chest.getLocation().getBlock().equals(block))
+                return true;
+        }
+        for (LockChest chest : getLockChests()) {
+            if (chest.getLocation().getBlock().equals(block))
+                return true;
+        }
+        for (SupplyChest chest : getSupplyChests()) {
+            if (chest.getLocation().getBlock().equals(block))
+                return true;
+        }
+        for (Barrier barrier : getBarriers()) {
+            if (barrier.getLocation().getBlock().equals(block))
+                return true;
+        }
+        return false;
     }
 
     // #endregion

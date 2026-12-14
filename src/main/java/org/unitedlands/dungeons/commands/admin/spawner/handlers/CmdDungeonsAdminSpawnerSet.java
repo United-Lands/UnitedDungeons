@@ -3,6 +3,7 @@ package org.unitedlands.dungeons.commands.admin.spawner.handlers;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import java.util.Locale;
 
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
@@ -11,6 +12,7 @@ import org.unitedlands.dungeons.classes.Dungeon;
 import org.unitedlands.dungeons.classes.Spawner;
 import org.unitedlands.dungeons.commands.admin.spawner.CmdDungeonsAdminSpawner;
 import org.unitedlands.dungeons.managers.DungeonManager;
+import org.unitedlands.UnitedLib;
 import org.unitedlands.dungeons.utils.FieldHelper;
 import org.unitedlands.registrars.command.UnitedCommandExecutor;
 import org.unitedlands.utils.United;
@@ -69,10 +71,31 @@ public class CmdDungeonsAdminSpawnerSet implements UnitedCommandExecutor {
             return;
         }
 
-        if (!FieldHelper.setField(sender, spawner, args[0], args[1]))
+        if (args[0].equals("mobType")) {
+            if (!handleSetMobType(sender, spawner, args[1].trim()))
+                return;
+        } else if (!FieldHelper.setField(sender, spawner, args[0], args[1])) {
             return;
+        }
 
         DungeonManager.instance().saveDungeon(dungeon, sender);
+    }
+
+    private boolean handleSetMobType(CommandSender sender, Spawner spawner, String mobType) {
+        var mobFactory = UnitedLib.getInstance().getMobFactory();
+        if (mobFactory.isValidMobType(mobType)) {
+            spawner.setMobType(mobType);
+            return true;
+        }
+
+        var upperCaseMobType = mobType.toUpperCase(Locale.ROOT);
+        if (mobFactory.isValidMobType(upperCaseMobType)) {
+            spawner.setMobType(upperCaseMobType);
+            return true;
+        }
+
+        United.messenger().send(sender, "admin.spawner.invalid-mob-type", mobType);
+        return false;
     }
 
 }

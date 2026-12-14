@@ -41,6 +41,11 @@ public class CmdDungeonAdminSupplyChestCreate implements UnitedCommandExecutor {
             return;
         }
 
+        if (room.hasBlockObjectAt(player.getLocation().getBlock())) {
+            United.messenger().send(sender, "admin.block-occupied");
+            return;
+        }
+
         SupplyChest chest = new SupplyChest(player.getLocation());
         room.addSupplyChest(chest);
 

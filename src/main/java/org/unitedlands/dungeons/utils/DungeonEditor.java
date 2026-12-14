@@ -51,19 +51,29 @@ public class DungeonEditor {
     }
 
     public static void moveRoom(@NotNull Room room, @NotNull String axis, @NotNull Long distance) {
-        shiftRoom(room, getAxisVector(axis, distance));
+        relocateRoom(room, getAxisVector(axis, distance));
     }
 
     public static void shiftRoom(@NotNull Room room, @NotNull Location shift) {
-        shiftRoom(room, new Vector(shift.getX(), shift.getY(), shift.getZ()));
+        relocateRoom(room, new Vector(shift.getX(), shift.getY(), shift.getZ()));
     }
 
     public static void clearRoom(@NotNull Room room) {
+        despawnRoom(room);
+        for (LootChest chest : room.getLootChests())
+            LootChestManager.instance().unregisterLootChest(chest);
+    }
+
+    public static void despawnRoom(@NotNull Room room) {
         room.edit();
         for (Spawner spawner : room.getSpawners())
             MobManager.instance().removeAllSpawnerMobs(spawner);
-        for (LootChest chest : room.getLootChests())
-            LootChestManager.instance().unregisterLootChest(chest);
+    }
+
+    public static void relocateRoom(@NotNull Room room, @NotNull Vector shift) {
+        despawnRoom(room);
+        shiftRoom(room, shift);
+        room.reset();
     }
 
     public static void removeSpawner(@NotNull Room room, @NotNull Spawner spawner) {

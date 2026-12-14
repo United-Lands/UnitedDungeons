@@ -129,6 +129,11 @@ public class CmdDungeonAdminDungeonSet implements UnitedCommandExecutor {
 
     private void handleSetLocation(Player player, Dungeon dungeon) {
 
+        if (dungeon.isActive()) {
+            United.messenger().send(player, "admin.move-while-active");
+            return;
+        }
+
         if (!Objects.equals(dungeon.getLocation().getWorld(), player.getWorld())) {
             United.messenger().send(player, "admin.dungeon.set.other-world");
             return;

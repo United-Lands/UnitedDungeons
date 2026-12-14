@@ -42,6 +42,11 @@ public class CmdDungeonAdminBarrierCreate implements UnitedCommandExecutor {
             return;
         }
 
+        if (room.hasBlockObjectAt(player.getLocation().getBlock())) {
+            United.messenger().send(sender, "admin.block-occupied");
+            return;
+        }
+
         Barrier barrier = new Barrier(player.getLocation(), UnitedDungeonsConfig.get().general().maxBarrierHeight());
 
         room.addBarrier(barrier);

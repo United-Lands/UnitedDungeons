@@ -9,7 +9,6 @@ import java.util.stream.Collectors;
 import org.bukkit.Location;
 import org.jetbrains.annotations.NotNull;
 import org.unitedlands.dungeons.classes.configs.UnitedDungeonsConfig;
-import org.unitedlands.dungeons.events.DungeonUpdatedEvent;
 import org.unitedlands.dungeons.utils.annotations.Info;
 import com.google.gson.annotations.Expose;
 
@@ -269,11 +268,7 @@ public class Dungeon {
     }
 
     public void setActive(boolean isActive) {
-        var changed = this.isActive != isActive;
         this.isActive = isActive;
-
-        if (changed)
-            (new DungeonUpdatedEvent(this)).callEvent();
     }
 
     public boolean isLockable() {

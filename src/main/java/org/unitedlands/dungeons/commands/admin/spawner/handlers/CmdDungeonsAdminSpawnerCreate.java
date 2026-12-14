@@ -42,6 +42,11 @@ public class CmdDungeonsAdminSpawnerCreate implements UnitedCommandExecutor {
             return;
         }
 
+        if (room.hasSpawnerAt(player.getLocation().getBlock())) {
+            United.messenger().send(sender, "admin.spawner.exists");
+            return;
+        }
+
         Spawner spawner = new Spawner(player.getLocation());
         room.addSpawner(spawner);
 

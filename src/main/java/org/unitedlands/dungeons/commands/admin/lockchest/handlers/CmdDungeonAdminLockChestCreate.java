@@ -41,6 +41,11 @@ public class CmdDungeonAdminLockChestCreate implements UnitedCommandExecutor {
             return;
         }
 
+        if (room.hasBlockObjectAt(player.getLocation().getBlock())) {
+            United.messenger().send(sender, "admin.block-occupied");
+            return;
+        }
+
         LockChest chest = new LockChest(player.getLocation());
         room.addLockChest(chest);
 

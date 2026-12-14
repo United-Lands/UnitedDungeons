@@ -51,6 +51,11 @@ public class CmdDungeonAdminRoomMove implements UnitedCommandExecutor {
             return;
         }
 
+        if (dungeon.isActive()) {
+            United.messenger().send(sender, "admin.move-while-active");
+            return;
+        }
+
         var axis = args[0];
         if (!DungeonEditor.isValidAxis(axis)) {
             United.messenger().send(sender, "general-errors.invalid-axis", axis);

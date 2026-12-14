@@ -16,7 +16,7 @@ import org.unitedlands.utils.United;
 @UnitedSubCommand (
     parent = CmdDungeonAdminDungeon.class,
     name = "info",
-    usage = "/uda dungeon info <dungeon_name>"
+    usage = "/uda dungeon info"
 )
 public class CmdDungeonAdminDungeonInfo implements UnitedCommandExecutor {
 

@@ -1,6 +1,9 @@
 admin:
   barrier:
+    invalid-height: <error>Barrier height must be between 1 and {1}.</error>
     not-found: <error>There is no barrier at this location.</error>
+  block-occupied: <error>There is already a chest or barrier at this location.</error>
+  move-while-active: <error>Stop the dungeon with "/uda dungeon stop" before moving it or its rooms.</error>
   dungeon:
     clearhighscores:
       success: <success>Highscores have been cleared.</success>
@@ -41,6 +44,8 @@ admin:
     error: <error>Error while saving changes.</error>
     success: <success>All changes saved.</success>
   spawner:
+    exists: <error>There is already a spawner at this location.</error>
+    invalid-mob-type: "<error>'{1}' isn't a known mob type.</error>"
     not-found: <error>There is no spawner at this location.</error>
   togglevisualisation:
     disabled: <label>Dungeon visualisation switched off.</label>
@@ -85,6 +90,7 @@ general-errors:
   chest-not-found: <error>There is no chest at this location.</error>
   dungeon-not-found: <error>There is no dungeon with that name.</error>
   dungeon-not-locked: <error>This dungeon isn't locked.</error>
+  invalid-block-material: "<error>'{1}' isn't a placeable block material.</error>"
   invalid-axis: "<error>Invalid axis '{1}'. Use x, y or z.</error>"
   invalid-property-value: "<error>Invalid value '{1}' for property {2}.</error>"
   no-dungeon-nearby: <error>You are not close to a dungeon.</error>
