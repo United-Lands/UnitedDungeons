@@ -18,8 +18,8 @@ import org.unitedlands.dungeons.UnitedDungeons;
 import org.unitedlands.dungeons.classes.Dungeon;
 import org.unitedlands.dungeons.events.DungeonRemovedEvent;
 import org.unitedlands.dungeons.classes.Room;
-import org.unitedlands.dungeons.utils.JsonUtils;
 import org.unitedlands.utils.United;
+import org.unitedlands.utils.UnitedFiles;
 
 public class DungeonManager {
 
@@ -196,9 +196,9 @@ public class DungeonManager {
 
     public void saveDungeon(Dungeon dungeon, Consumer<Boolean> callback) {
         try {
-            United.dataWriter().write(getDungeonFile(dungeon), JsonUtils.toJson(dungeon), callback);
+            United.json().write(getDungeonFile(dungeon), dungeon, callback);
         } catch (Exception ex) {
-            United.logger().error("Could not serialize dungeon " + dungeon.getName() + ": " + JsonUtils.describe(ex));
+            United.logger().error("Could not serialize dungeon " + dungeon.getName() + ": " + UnitedFiles.describe(ex));
             if (callback != null)
                 callback.accept(false);
         }
@@ -214,9 +214,9 @@ public class DungeonManager {
 
     public Dungeon loadDungeon(File file) {
         try {
-            return JsonUtils.loadObjectFromFile(file, Dungeon.class);
+            return United.json().read(file, Dungeon.class);
         } catch (Exception ex) {
-            United.logger().error("Could not read dungeon file " + file.getName() + ": " + JsonUtils.describe(ex));
+            United.logger().error("Could not read dungeon file " + file.getName() + ": " + UnitedFiles.describe(ex));
             return null;
         }
     }
