@@ -69,10 +69,7 @@ public class UnitedDungeons extends JavaPlugin {
             if (DungeonManager.instance() != null)
                 DungeonManager.instance().saveAllDungeons();
         });
-        runShutdownStep("data writer", () -> {
-            if (DungeonManager.instance() != null)
-                DungeonManager.instance().shutdownDataWriter();
-        });
+        // The queued dungeon writes are flushed by UnitedLib after onDisable().
     }
 
     private void runShutdownStep(String name, Runnable step) {

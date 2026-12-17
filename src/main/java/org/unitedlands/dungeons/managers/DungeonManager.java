@@ -18,7 +18,6 @@ import org.unitedlands.dungeons.UnitedDungeons;
 import org.unitedlands.dungeons.classes.Dungeon;
 import org.unitedlands.dungeons.events.DungeonRemovedEvent;
 import org.unitedlands.dungeons.classes.Room;
-import org.unitedlands.dungeons.utils.DataWriter;
 import org.unitedlands.dungeons.utils.JsonUtils;
 import org.unitedlands.utils.United;
 
@@ -33,11 +32,8 @@ public class DungeonManager {
     private Map<UUID, Dungeon> editSessions = new HashMap<>();
     private Map<UUID, Dungeon> dungeons = new HashMap<>();
 
-    private final DataWriter dataWriter;
-
     public DungeonManager() {
         instance = this;
-        dataWriter = new DataWriter(UnitedDungeons.instance());
     }
 
     public Collection<Dungeon> getDungeons() {
@@ -154,7 +150,8 @@ public class DungeonManager {
 
     public void loadDungeons() {
 
-        dataWriter.flush();
+        // Make sure queued writes are on disk before reading the files back.
+        United.dataWriter().flush();
 
         dungeons = new HashMap<>();
         editSessions = new HashMap<>();
@@ -199,7 +196,7 @@ public class DungeonManager {
 
     public void saveDungeon(Dungeon dungeon, Consumer<Boolean> callback) {
         try {
-            dataWriter.save(getDungeonFile(dungeon), dungeon, callback);
+            United.dataWriter().write(getDungeonFile(dungeon), JsonUtils.toJson(dungeon), callback);
         } catch (Exception ex) {
             United.logger().error("Could not serialize dungeon " + dungeon.getName() + ": " + JsonUtils.describe(ex));
             if (callback != null)
@@ -208,12 +205,7 @@ public class DungeonManager {
     }
 
     public void deleteDungeonFile(Dungeon dungeon, Consumer<Boolean> callback) {
-        dataWriter.delete(getDungeonFile(dungeon), callback);
-    }
-
-    public void shutdownDataWriter() {
-        dataWriter.flush();
-        dataWriter.shutdown();
+        United.dataWriter().delete(getDungeonFile(dungeon), callback);
     }
 
     private File getDungeonFile(Dungeon dungeon) {

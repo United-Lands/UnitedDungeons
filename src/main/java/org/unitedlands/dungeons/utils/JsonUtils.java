@@ -7,9 +7,6 @@ import java.io.File;
 import java.io.FileReader;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
-import java.nio.file.AtomicMoveNotSupportedException;
-import java.nio.file.Files;
-import java.nio.file.StandardCopyOption;
 
 import org.bukkit.Location;
 import org.bukkit.util.BoundingBox;
@@ -31,22 +28,6 @@ public class JsonUtils {
 
     public static String toJson(Object obj) {
         return gson.toJson(obj);
-    }
-
-    public static void writeAtomic(File file, String content) throws IOException {
-        var parent = file.getParentFile();
-        if (parent != null && !parent.exists() && !parent.mkdirs())
-            throw new IOException("Could not create directory " + parent.getPath());
-
-        var tempFile = new File(parent, file.getName() + ".tmp");
-        Files.writeString(tempFile.toPath(), content, StandardCharsets.UTF_8);
-
-        try {
-            Files.move(tempFile.toPath(), file.toPath(), StandardCopyOption.REPLACE_EXISTING,
-                    StandardCopyOption.ATOMIC_MOVE);
-        } catch (AtomicMoveNotSupportedException ex) {
-            Files.move(tempFile.toPath(), file.toPath(), StandardCopyOption.REPLACE_EXISTING);
-        }
     }
 
     public static <T> T loadObjectFromFile(File file, Class<T> clazz) throws IOException {
